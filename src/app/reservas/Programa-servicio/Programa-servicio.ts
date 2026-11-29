@@ -13,7 +13,7 @@ type TipoBloque = 'tabla' | 'grupo';
   selector: 'app-programa-servicio',
   standalone: true,
   imports: [ReactiveFormsModule, NgOptimizedImage],
-  templateUrl: './programa-servicio.html',
+  templateUrl: './Programa-servicio.html',
   styleUrl: './Programa-servicio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -34,6 +34,8 @@ export class AdministradorComponent implements OnInit {
   cerrarSesion() {
     localStorage.removeItem('token');
     localStorage.removeItem('usuarioRol');
+    localStorage.removeItem('usuarioNombre');
+    localStorage.removeItem('usuarioCorreo');
     this.router.navigate(['/login']);
   }
 }

@@ -46,7 +46,7 @@ export const nombreCompletoValidator: ValidatorFn = (control: AbstractControl): 
   }
 
   // 2. Solo letras en español y espacios simples entre palabras (evita dobles espacios)
-  const regexNombreValido = /^[A-Za-zÁÉÍÓÚÑáéíóúñ]+(\s[A-Za-zÁÉÍÓÚÑáéíóúñ]+)+$/;
+  const regexNombreValido = /^[A-Za-zÁÉÍÓÚÑÜáéíóúñü]+(\s[A-Za-zÁÉÍÓÚÑÜáéíóúñü]+)+$/;
   if (!regexNombreValido.test(value)) {
     return { nombreInvalido: true };
   }
@@ -170,11 +170,14 @@ export class RegistroColaboradorComponent {
           // Nunca loggear el form completo — contiene la contraseña
         },
         error: (err) => {
-          this.isLoading.set(false);
-          this.errorMessage.set(
-            err?.error?.message ?? 'No pudimos completar tu registro. Intenta de nuevo.'
-          );
-        },
+         this.isLoading.set(false);
+         this.errorMessage.set(
+           err?.error?.detail?.message ??
+           (typeof err?.error?.detail === 'string' ? err.error.detail : null) ??
+           err?.error?.message ??
+           'No pudimos completar tu registro. Intenta de nuevo.'
+         );
+       },
       });
   }
 

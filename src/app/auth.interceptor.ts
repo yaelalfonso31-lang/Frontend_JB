@@ -1,19 +1,30 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  // 1. Buscamos si tenemos una llave guardada
+  const router = inject(Router);
   const token = localStorage.getItem('token');
 
-  // 2. Si hay llave, clonamos la petición y se la pegamos en la cabecera
-  if (token) {
-    const peticionClonada = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-    return next(peticionClonada);
-  }
+  const peticion = token
+    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : req;
 
-  // 3. Si no hay llave (ej. estamos en el login), la dejamos pasar normal
-  return next(req);
+  return next(peticion).pipe(
+    catchError((err: unknown) => {
+      if (
+        err instanceof HttpErrorResponse &&
+        err.status === 401 &&
+        !req.url.includes('/api/login')
+      ) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuarioRol');
+        localStorage.removeItem('usuarioNombre');
+        localStorage.removeItem('usuarioCorreo');
+        router.navigate(['/login']);
+      }
+      return throwError(() => err);
+    })
+  );
 };

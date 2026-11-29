@@ -23,8 +23,7 @@
   @if (isLocked()) {
   <div class="approval-notice" role="status">
     <i class="bi bi-lock-fill" aria-hidden="true"></i>
-    {{ statusVerificationError() || (statusVerifying() ? 'Verificando aprobación de la solicitud...' : 'Este checklist
-    se habilitará cuando la solicitud esté aprobada.') }}
+    {{ statusVerificationError() || (statusVerifying() ? 'Verificando aprobación de la solicitud...' : 'Este checklist se habilitará cuando la solicitud esté aprobada.') }}
   </div>
   }
 
@@ -90,9 +89,17 @@
                   (change)="updateStep(step.id, { completed: $any($event.target).checked })" />
                 <span class="step-number">{{ stepIndex + 1 }}.</span>
                 <div class="procedure-copy">
+                  @if (step.id === 'previas-2' || step.id === 'dia-6') {
+                  <div class="mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="isLocked()"
+                      (click)="mostrarFichaModal.set(true)">
+                      <i class="bi bi-person-lines-fill me-1"></i> Abrir Ficha de Visitantes (VIEP)
+                    </button>
+                  </div>
+                  }
                   @if (hasServiceRequestLink(step.description)) {
                   {{ descriptionBeforeServiceLink(step.description) }}
-                  <a routerLink="/colaborador/instalaciones">formato de solicitud de servicio</a>
+                  <a [routerLink]="baseRoute + '/instalaciones'">formato de solicitud de servicio</a>
                   {{ descriptionAfterServiceLink(step.description) }}
                   } @else {
                   {{ step.description }}
@@ -106,9 +113,32 @@
                   }
                 </div>
               </label>
+
               @if (step.requiresAttachment) {
               <app-checklist-document-upload [checklistKey]="attachmentChecklistKey" [folio]="checklist().folio"
                 [stepId]="step.id" [disabled]="isLocked()"></app-checklist-document-upload>
+              }
+
+              @if (step.id === 'taller-previas-3' || step.id === 'taller-dia-8' || step.id === 'taller-dia-9') {
+              <div class="mt-2">
+                <a [routerLink]="baseRoute + '/evaluacion-servicios'" [queryParams]="{ folio: checklist().folio }"
+                  class="btn btn-sm btn-outline-success">
+                  <i class="bi bi-clipboard2-pulse me-1"></i> Abrir Evaluación Interna
+                </a>
+              </div>
+              }
+
+              @if (step.id === 'taller-dia-14') {
+              <div class="mt-2 d-flex flex-wrap gap-2">
+                <a [routerLink]="baseRoute + '/evaluacion-servicios'" [queryParams]="{ folio: checklist().folio }"
+                  class="btn btn-sm btn-outline-success">
+                  <i class="bi bi-clipboard2-pulse me-1"></i> Abrir Evaluación Interna
+                </a>
+                <button type="button" class="btn btn-sm btn-success" [disabled]="isLocked()"
+                  (click)="mostrarQrModal.set(true)">
+                  <i class="bi bi-qr-code me-1"></i> Mostrar QR de Encuesta de Satisfacción
+                </button>
+              </div>
               }
             </td>
             <td class="date-cell">
@@ -142,7 +172,23 @@
 
   <footer class="document-footer">
     <span><i class="bi bi-tree-fill" aria-hidden="true"></i> Jardín Botánico Universitario BUAP</span>
-    <span><i class="bi bi-cloud-check-fill" aria-hidden="true"></i> El avance se guarda automáticamente en este
-      navegador, separado por folio.</span>
+    <span><i class="bi bi-cloud-check-fill" aria-hidden="true"></i> El avance se guarda automáticamente en este navegador, separado por folio.</span>
   </footer>
 </form>
+
+@if (mostrarQrModal()) {
+  <app-encuesta-qr-modal
+    [folio]="checklist().folio"
+    tipoServicio="combinado"
+    [instructorInicial]="currentPerformer"
+    (cerrar)="mostrarQrModal.set(false)">
+  </app-encuesta-qr-modal>
+}
+
+@if (mostrarFichaModal()) {
+  <app-ficha-visitantes-modal
+    [folio]="checklist().folio"
+    [guiaInicial]="currentPerformer"
+    (cerrar)="mostrarFichaModal.set(false)">
+  </app-ficha-visitantes-modal>
+}

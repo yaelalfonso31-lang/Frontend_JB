@@ -1,5 +1,4 @@
 <app-header></app-header>
-<router-outlet></router-outlet>
 
 <div class="container py-4">
     <!-- ============================================================
@@ -116,8 +115,7 @@
                                 placeholder="N° Int. (Opcional)"
                                 [class.is-invalid]="solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched">
                             @if (solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> N° interior
-                                obligatorio.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Formato de N° interior inválido.</div>
                             }
                         </div>
                         <div class="col-md-5">
@@ -134,11 +132,10 @@
                                 <span class="input-group-text"><i class="bi bi-mailbox"></i></span>
                                 <input type="text" class="form-control" id="cp" formControlName="cp" placeholder="C.P."
                                     [class.is-invalid]="solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched">
-                                @if (solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched) {
-                                <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Código
-                                    postal obligatorio.</div>
-                                }
                             </div>
+                            @if (solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched) {
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Código postal de 5 dígitos obligatorio.</div>
+                            }
                         </div>
                         <div class="col-md-4">
                             <input type="text" class="form-control" id="municipio" formControlName="municipio"
@@ -1017,10 +1014,12 @@
                                 formControlName="estudiantes_grupo" min="1" step="1" (keydown)="evitarNegativos($event)"
                                 (input)="sanitizarPositivo('estudiantes_grupo', 1)"
                                 [class.is-invalid]="solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched">
-                            @if (solicitudForm.controls.estudiantes_grupo.invalid &&
-                            solicitudForm.controls.estudiantes_grupo.touched) {
-                            <div class="field-error text-center"><i class="bi bi-exclamation-circle-fill me-1"></i>
-                                Mínimo 10 alumnos por grupo.</div>
+                            @if (solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched) {
+                            <div class="field-error text-center">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                @if (solicitudForm.controls.estudiantes_grupo.errors?.['max']) { Máximo 60 alumnos por grupo. }
+                                @else { Mínimo 10 alumnos por grupo. }
+                            </div>
                             }
                         </div>
                         <div class="col-6 col-md-3">

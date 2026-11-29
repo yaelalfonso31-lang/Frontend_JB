@@ -1,6 +1,8 @@
 import { Component, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HeaderComponent } from '../../shared/header/header';
+import { FooterComponent } from '../../shared/footer/footer';
 
 interface FAQItem {
   id: string;
@@ -13,7 +15,7 @@ interface FAQItem {
 @Component({
   selector: 'app-preguntas-frecuentes',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HeaderComponent, FooterComponent],
   templateUrl: './preguntas-frecuentes.html',
   styleUrl: './preguntas-frecuentes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,13 +30,13 @@ export class PreguntasFrecuentesComponent {
       id: 'faq-1',
       categoria: 'visitas',
       pregunta: '¿Cuáles son los horarios de atención del Jardín Botánico?',
-      respuesta: 'Atendemos de lunes a viernes de 8:00 a.m. a 4:00 p.m. Para visitas guiadas escolares o grupales, se requiere reserva previa a través de nuestra plataforma de solicitudes.'
+      respuesta: 'Atendemos de lunes a viernes de 9:00 a.m. a 3:00 p.m. Para visitas guiadas escolares o grupales, se requiere reserva previa a través de nuestra plataforma de solicitudes.'
     },
     {
       id: 'faq-2',
       categoria: 'visitas',
       pregunta: '¿Cómo puedo agendar una visita guiada para una escuela o grupo?',
-      respuesta: 'Puedes agendarla ingresando a la sección "Solicitar Visita Guiada" en el menú principal, seleccionando la fecha disponible y completando los datos de la institución educativa.'
+      respuesta: 'Puedes agendarla ingresando a la sección "Reservas" en el menú principal, seleccionando la fecha disponible y completando los datos de la institución educativa.'
     },
     {
       id: 'faq-3',
@@ -46,7 +48,7 @@ export class PreguntasFrecuentesComponent {
       id: 'faq-4',
       categoria: 'talleres',
       pregunta: '¿Qué tipo de talleres imparte el Jardín Botánico?',
-      respuesta: 'Impartimos los talleres de: Crea tu herbario, De fósiles y plantas, Horticultura, entre otros.'
+      respuesta: 'Impartimos talleres como: Crea tu herbario, De fósiles y plantas, Horticultura, Terrarios, Insectos, Lombricomposta, Colecta de plantas y Plantas medicinales, entre otros.'
     },
     {
       id: 'faq-5',
@@ -62,8 +64,8 @@ export class PreguntasFrecuentesComponent {
 
     return this.faqs().filter(faq => {
       const coincideCat = cat === 'todas' || faq.categoria === cat;
-      const coincideTexto = !term || 
-        faq.pregunta.toLowerCase().includes(term) || 
+      const coincideTexto = !term ||
+        faq.pregunta.toLowerCase().includes(term) ||
         faq.respuesta.toLowerCase().includes(term);
       return coincideCat && coincideTexto;
     });

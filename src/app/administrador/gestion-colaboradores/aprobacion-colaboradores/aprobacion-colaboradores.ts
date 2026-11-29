@@ -51,7 +51,7 @@ export class AprobacionColaboradoresComponent implements OnInit {
   }
 
   vaciarTablero(): void {
-    this.tableroVaciado.set(true);
+    this.tableroVaciado.update(v => !v);
   }
 
   selectSolicitud(solicitud: SolicitudColaborador) {

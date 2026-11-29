@@ -1,9 +1,11 @@
+<app-header></app-header>
+
 <div class="centro-ayuda-container">
 
   <!-- ENCABEZADO PRINCIPAL -->
   <header class="header-section">
     <div class="header-title-group">
-      <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-jardin" priority />
+      <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-jardin" />
       <div>
         <h1>
           <i class="fa-solid fa-life-ring"></i>
@@ -62,7 +64,7 @@
             <i class="fa-regular fa-clock me-1"></i>
             {{ canal.horario }}
           </p>
-          <a [href]="canal.accionHref" class="btn btn-secondary w-100" target="_blank" rel="noopener">
+          <a [href]="canal.accionHref" class="btn btn-secondary w-100" target="_blank" rel="noopener noreferrer">
             {{ canal.accionText }}
           </a>
         </div>
@@ -71,3 +73,5 @@
   </section>
 
 </div>
+
+<app-footer></app-footer>

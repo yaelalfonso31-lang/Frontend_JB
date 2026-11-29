@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnChanges, OnDestroy, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import {
   ChecklistDocumentType,
   ChecklistDocumentUploadService,
@@ -12,6 +15,25 @@ interface ChecklistDocumentView {
   url: string;
 }
 
+interface ContactoDirectorio {
+  id: number;
+  nombre: string;
+  area: string;
+  cargo: string;
+  correo: string;
+  activo: boolean;
+}
+
+interface HistorialEnvio {
+  id: number;
+  paso_id: string;
+  destinatarios: string;
+  asunto: string;
+  adjuntos: string;
+  enviado_por: string;
+  fecha_envio: string;
+}
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const FILE_TYPES: Record<string, { mimeType: ChecklistDocumentType; signature: number[] }> = {
   '.pdf': { mimeType: 'application/pdf', signature: [0x25, 0x50, 0x44, 0x46, 0x2d] },
@@ -23,25 +45,42 @@ const FILE_TYPES: Record<string, { mimeType: ChecklistDocumentType; signature: n
 @Component({
   selector: 'app-checklist-document-upload',
   standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './checklist-document-upload.html',
   styleUrl: './checklist-document-upload.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
   private documentService = inject(ChecklistDocumentUploadService);
+  private http = inject(HttpClient);
+
   readonly checklistKey = input.required<string>();
   readonly folio = input.required<string>();
   readonly stepId = input.required<string>();
   readonly disabled = input(false);
+
   readonly documents = signal<ChecklistDocumentView[]>([]);
   readonly message = signal('');
   readonly error = signal('');
 
+  // Estado del modal de envío de correo
+  readonly mostrarModalCorreo = signal(false);
+  readonly contactosDirectorio = signal<ContactoDirectorio[]>([]);
+  readonly destinatariosSeleccionados = signal<string[]>([]);
+  readonly correoExtra = signal('');
+  readonly asuntoCorreo = signal('');
+  readonly mensajeCorreo = signal('');
+  readonly enviandoCorreo = signal(false);
+  readonly errorCorreo = signal('');
+  readonly historialPaso = signal<HistorialEnvio[]>([]);
+
+  private storedRecords: StoredChecklistDocument[] = [];
   private objectUrls: string[] = [];
   private loadRevision = 0;
 
   ngOnChanges(): void {
     void this.loadDocuments();
+    this.cargarHistorialPaso();
   }
 
   ngOnDestroy(): void {
@@ -79,17 +118,173 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
     this.error.set('');
     try {
       await this.documentService.remove(document.id);
-      this.message.set('Documento eliminado del almacenamiento local.');
+      this.message.set('Documento eliminado.');
       await this.loadDocuments();
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'No se pudo eliminar el documento.');
     }
   }
 
+  abrirModalCorreo(): void {
+    if (this.disabled()) return;
+    this.errorCorreo.set('');
+    this.correoExtra.set('');
+
+    const plantilla = this.plantillaPorPaso(this.stepId(), this.folio());
+    this.asuntoCorreo.set(plantilla.asunto);
+    this.mensajeCorreo.set(plantilla.mensaje);
+    this.mostrarModalCorreo.set(true);
+
+    this.http.get<ContactoDirectorio[]>('/api/directorio?solo_activos=true').subscribe({
+      next: (contactos) => {
+        this.contactosDirectorio.set(contactos);
+        const sugeridos = contactos
+          .filter(c => plantilla.areas.includes(c.area))
+          .map(c => c.correo);
+        this.destinatariosSeleccionados.set(Array.from(new Set(sugeridos)));
+      },
+      error: () => {
+        this.contactosDirectorio.set([]);
+      }
+    });
+  }
+
+  cerrarModalCorreo(): void {
+    this.mostrarModalCorreo.set(false);
+    this.errorCorreo.set('');
+  }
+
+  toggleDestinatario(correo: string, checked: boolean): void {
+    this.destinatariosSeleccionados.update(lista =>
+      checked
+        ? Array.from(new Set([...lista, correo]))
+        : lista.filter(c => c !== correo)
+    );
+  }
+
+  enviarPorCorreo(): void {
+    if (this.enviandoCorreo()) return;
+
+    const extras = this.correoExtra()
+      .replace(/;/g, ',')
+      .split(',')
+      .map(c => c.trim())
+      .filter(c => c.includes('@'));
+
+    const destinatarios = Array.from(new Set([...this.destinatariosSeleccionados(), ...extras]));
+
+    if (destinatarios.length === 0) {
+      this.errorCorreo.set('Selecciona al menos un contacto del directorio o escribe un correo válido.');
+      return;
+    }
+
+    if (!this.asuntoCorreo().trim() || !this.mensajeCorreo().trim()) {
+      this.errorCorreo.set('Completa el asunto y el mensaje antes de enviar.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('destinatarios', JSON.stringify(destinatarios));
+    formData.append('asunto', this.asuntoCorreo().trim());
+    formData.append('mensaje', this.mensajeCorreo().trim());
+    formData.append('folio', this.folio());
+    formData.append('paso_id', this.stepId());
+
+    for (const rec of this.storedRecords.slice(0, 5)) {
+      formData.append('archivos', rec.blob, rec.name);
+    }
+
+    this.enviandoCorreo.set(true);
+    this.errorCorreo.set('');
+
+    this.http.post<{ mensaje: string }>('/api/checklists/enviar-correo', formData).subscribe({
+      next: (res) => {
+        this.enviandoCorreo.set(false);
+        this.mostrarModalCorreo.set(false);
+        this.message.set(res.mensaje || 'Correo enviado exitosamente.');
+        this.cargarHistorialPaso();
+      },
+      error: (err) => {
+        this.enviandoCorreo.set(false);
+        this.errorCorreo.set(err?.error?.detail || 'No se pudo enviar el correo. Verifica la configuración SMTP.');
+      }
+    });
+  }
+
   formatSize(size: number): string {
     return size < 1024 * 1024
       ? `${Math.max(1, Math.round(size / 1024))} KB`
       : `${(size / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  etiquetaArea(area: string): string {
+    const mapa: Record<string, string> = {
+      horticultura_limpieza: 'Horticultura / Limpieza',
+      marketing: 'Marketing y RP',
+      contabilidad: 'Contabilidad',
+      dasu: 'DASU (Seguridad)',
+      compras: 'Compras',
+      administrativa: 'Administrativa',
+      instructor: 'Instructor / Académico',
+      otro: 'Otro'
+    };
+    return mapa[area] || area;
+  }
+
+  private cargarHistorialPaso(): void {
+    const folio = this.folio()?.trim();
+    if (!folio) {
+      this.historialPaso.set([]);
+      return;
+    }
+    this.http.get<HistorialEnvio[]>(`/api/checklists/historial-correos/${encodeURIComponent(folio)}`).subscribe({
+      next: (lista) => {
+        this.historialPaso.set(lista.filter(h => h.paso_id === this.stepId()));
+      },
+      error: () => this.historialPaso.set([])
+    });
+  }
+
+  private plantillaPorPaso(stepId: string, folio: string): { areas: string[]; asunto: string; mensaje: string } {
+    const f = folio || 'SIN-FOLIO';
+
+    if (stepId === 'notificacion-8' || stepId === 'taller-notificacion-14' || stepId === 'tematica-notificacion-9') {
+      return {
+        areas: ['horticultura_limpieza'],
+        asunto: `Solicitud de Servicio (Apoyo Logístico / Limpieza) - Folio ${f}`,
+        mensaje: `Estimado equipo de Horticultura y Limpieza,\n\nAdjunto enviamos la Solicitud de Servicio correspondiente a la visita escolar con folio ${f}, solicitando el apoyo para la preparación y limpieza del área de círculos de bancas/mesas.\n\nAgradecemos de antemano su apoyo.`
+      };
+    }
+
+    if (stepId === 'notificacion-10' || stepId === 'taller-notificacion-16' || stepId === 'tematica-notificacion-11') {
+      return {
+        areas: ['dasu'],
+        asunto: `Oficio de Notificación de Visita Escolar (DASU) - Folio ${f}`,
+        mensaje: `Estimado Director de la DASU,\n\nPor medio del presente adjuntamos el oficio informativo correspondiente a la visita escolar programada bajo el folio ${f}, con los datos de fecha, horario, institución y número de estudiantes.\n\nQuedamos atentos a cualquier indicación.`
+      };
+    }
+
+    if (stepId === 'taller-notificacion-12') {
+      return {
+        areas: ['compras', 'administrativa'],
+        asunto: `Solicitud de Compras de Material para Taller - Folio ${f}`,
+        mensaje: `Estimado equipo de Compras / Administración,\n\nAdjuntamos el formato de Solicitud de Compras de material requerido para el taller educativo correspondiente al folio ${f}.\n\nSaludos cordiales.`
+      };
+    }
+
+    if (stepId === 'notificacion-9' || stepId === 'taller-notificacion-15' || stepId === 'tematica-notificacion-10') {
+      return {
+        areas: ['marketing', 'instructor'],
+        asunto: `Programa de Actividades de Servicio Educativo (PDF) - Folio ${f}`,
+        mensaje: `Estimados,\n\nCompartimos adjunto el Programa para Actividades de Servicio en PDF correspondiente a la visita escolar con folio ${f}.\n\nPor favor confirmar de recibido.`
+      };
+    }
+
+    return {
+      areas: ['instructor', 'administrativa'],
+      asunto: `Solicitud Interna de Servicios Educativos - Folio ${f}`,
+      mensaje: `Estimado(a) responsable,\n\nAdjunto enviamos la documentación interna de servicios educativos correspondiente al folio ${f} para su conocimiento, firmas y confirmación de atención.\n\nSaludos cordiales.`
+    };
   }
 
   private async validateFile(file: File): Promise<ChecklistDocumentType> {
@@ -120,9 +315,11 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
     try {
       const records = await this.documentService.list(this.scope());
       if (revision !== this.loadRevision) return;
+      this.storedRecords = records;
       this.documents.set(records.map(record => this.toView(record)));
     } catch (error) {
       if (revision !== this.loadRevision) return;
+      this.storedRecords = [];
       this.documents.set([]);
       this.error.set(error instanceof Error ? error.message : 'No se pudieron cargar los documentos.');
     }
