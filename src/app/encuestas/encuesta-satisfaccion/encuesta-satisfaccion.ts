@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgOptimizedImage } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-encuesta-satisfaccion',
@@ -11,10 +11,16 @@ import { Router } from '@angular/router';
   templateUrl: './encuesta-satisfaccion.html',
   styleUrl: './encuesta-satisfaccion.scss'
 })
-export class EncuestaSatisfaccionComponent {
+export class EncuestaSatisfaccionComponent implements OnInit {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  readonly folioAsociado = signal<string>('');
+  readonly instructorAsociado = signal<string>('');
+  readonly enviando = signal<boolean>(false);
+  readonly encuestaEnviada = signal<boolean>(false);
 
   encuestaForm = this.fb.group({
     tipoServicio: ['visita_guiada', Validators.required],
@@ -23,36 +29,31 @@ export class EncuestaSatisfaccionComponent {
     gustoVisita: ['', Validators.required],
     porqueNoGusto: [''],
     comoContacto: ['', Validators.required],
-    atencionRecibida: [null, Validators.required],
-    calidadInformacionVisita: [null],
-    calidadInformacionTaller: [null],
-    cumplioObjetivoVisita: [null],
-    cumplioObjetivoTaller: [null],
-    materialesAdecuadosVisita: [null],
-    materialesAdecuadosTaller: [null],
-    instalacionesAdecuadasVisita: [null],
-    instalacionesAdecuadasTaller: [null],
-    explicacionClaraVisita: [null],
-    explicacionClaraTaller: [null],
-    resolvioDudasVisita: [null],
-    resolvioDudasTaller: [null],
-    captoAtencionVisita: [null],
-    captoAtencionTaller: [null],
-    calificacionGeneral: [null, Validators.required],
+    atencionRecibida: [null as number | null, Validators.required],
+    calidadInformacionVisita: [null as number | null],
+    calidadInformacionTaller: [null as number | null],
+    cumplioObjetivoVisita: [null as number | null],
+    cumplioObjetivoTaller: [null as number | null],
+    materialesAdecuadosVisita: [null as number | null],
+    materialesAdecuadosTaller: [null as number | null],
+    instalacionesAdecuadasVisita: [null as number | null],
+    instalacionesAdecuadasTaller: [null as number | null],
+    explicacionClaraVisita: [null as number | null],
+    explicacionClaraTaller: [null as number | null],
+    resolvioDudasVisita: [null as number | null],
+    resolvioDudasTaller: [null as number | null],
+    captoAtencionVisita: [null as number | null],
+    captoAtencionTaller: [null as number | null],
+    calificacionGeneral: [null as number | null, Validators.required],
+    calificacionTaller: [null as number | null],
     cumplioExpectativas: ['', Validators.required],
     porqueNoExpectativas: [''],
-    estadoSanitarios: [null],
-    estadoExteriores: [null],
-    estadoSalones: [null],
+    estadoSanitarios: [null as number | string | null],
+    estadoExteriores: [null as number | string | null],
+    estadoSalones: [null as number | string | null],
     pidioPropina: ['', Validators.required],
     comentarios: [''],
   });
-
-  get tipoServicioSeleccionado(): string {
-    return this.encuestaForm.get('tipoServicio')?.value || 'visita_guiada';
-  }
-
-  enviando = false;
 
   readonly opcionesAtencion = [
     { valor: 1, img: '/assets/caritas/mala.png', label: 'Mala' },
@@ -60,8 +61,45 @@ export class EncuestaSatisfaccionComponent {
     { valor: 3, img: '/assets/caritas/buena.png', label: 'Buena' }
   ];
 
+  get tipoServicioSeleccionado(): string {
+    return this.encuestaForm.get('tipoServicio')?.value || 'visita_guiada';
+  }
+
+  ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const folio = (params.get('folio') || '').trim();
+    const tipo = (params.get('tipo') || '').trim();
+    const instructor = (params.get('instructor') || '').trim();
+    const taller = (params.get('taller') || '').trim();
+
+    if (folio) this.folioAsociado.set(folio);
+    if (instructor) this.instructorAsociado.set(instructor);
+
+    if (tipo === 'visita_guiada' || tipo === 'taller' || tipo === 'combinado') {
+      this.encuestaForm.controls.tipoServicio.setValue(tipo);
+    }
+    if (taller) {
+      this.encuestaForm.controls.nombreTaller.setValue(taller);
+    }
+
+    this.actualizarValidacionTaller(this.tipoServicioSeleccionado);
+    this.encuestaForm.controls.tipoServicio.valueChanges.subscribe((nuevoTipo) => {
+      this.actualizarValidacionTaller(nuevoTipo || 'visita_guiada');
+    });
+  }
+
+  private actualizarValidacionTaller(tipo: string): void {
+    const ctrl = this.encuestaForm.controls.nombreTaller;
+    if (tipo === 'taller' || tipo === 'combinado') {
+      ctrl.setValidators([Validators.required]);
+    } else {
+      ctrl.clearValidators();
+    }
+    ctrl.updateValueAndValidity({ emitEvent: false });
+  }
+
   enviarEncuesta(): void {
-    if (this.enviando) return;
+    if (this.enviando()) return;
 
     if (this.encuestaForm.invalid) {
       this.encuestaForm.markAllAsTouched();
@@ -69,11 +107,12 @@ export class EncuestaSatisfaccionComponent {
       return;
     }
 
-    this.enviando = true;
+    this.enviando.set(true);
     const formValues = this.encuestaForm.getRawValue();
 
-    // Mapeo adaptado para empatar con la estructura de la BD y FastAPI
     const payload = {
+      folio: this.folioAsociado() || null,
+      instructor: this.instructorAsociado() || '',
       tipo_servicio: formValues.tipoServicio,
       nombre_taller: formValues.nombreTaller || null,
       conocia_jardin: formValues.conociaJardin,
@@ -86,23 +125,27 @@ export class EncuestaSatisfaccionComponent {
       porque_no_expectativas: formValues.porqueNoExpectativas || null,
       pidio_propina: formValues.pidioPropina,
       comentarios: formValues.comentarios || null,
-      respuestas_detalle: formValues // Guarda el objeto JSON completo en Mariadb
+      respuestas_detalle: {
+        ...formValues,
+        folio: this.folioAsociado() || null,
+        instructor: this.instructorAsociado() || ''
+      }
     };
 
-    // Petición HTTP a la ruta relativa enviada en el proxy /api/encuestas
     this.http.post('/api/encuestas', payload).subscribe({
       next: () => {
-        this.enviando = false;
-        alert('¡Muchas gracias! Tu encuesta ha sido registrada exitosamente.');
-        this.encuestaForm.reset({ tipoServicio: 'visita_guiada' });
-        this.router.navigate(['/inicio']);
+        this.enviando.set(false);
+        this.encuestaEnviada.set(true);
       },
       error: (err) => {
-        this.enviando = false;
+        this.enviando.set(false);
         console.error('Error al guardar encuesta:', err);
-        const mensajeError = err?.error?.detail || 'No se pudo enviar la encuesta. Por favor intenta de nuevo.';
-        alert(mensajeError);
+        alert(err?.error?.detail || 'No se pudo enviar la encuesta. Por favor intenta de nuevo.');
       }
     });
+  }
+
+  irAlInicio(): void {
+    this.router.navigate(['/inicio']);
   }
 }

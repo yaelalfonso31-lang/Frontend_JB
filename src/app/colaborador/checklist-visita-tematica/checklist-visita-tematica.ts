@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ChecklistDocumentUploadComponent } from '../checklists/checklist-document-upload';
 import { downloadChecklistPdf } from '../checklists/checklist-pdf';
 import { ChecklistRegistryService } from '../checklists/checklist-registry.service';
+import { EncuestaQrModalComponent } from '../../shared/encuesta-qr-modal/encuesta-qr-modal';
+import { FichaVisitantesModalComponent } from '../../shared/ficha-visitantes-modal/ficha-visitantes-modal';
 
 interface ProcedureStep {
   id: string;
@@ -35,20 +36,25 @@ const STORAGE_KEY = 'jbuap-checklist-visita-tematica';
 @Component({
   selector: 'app-checklist-visita-tematica',
   standalone: true,
-  imports: [RouterLink, ChecklistDocumentUploadComponent],
+  imports: [RouterLink, ChecklistDocumentUploadComponent, EncuestaQrModalComponent, FichaVisitantesModalComponent],
   templateUrl: './checklist-visita-tematica.html',
   styleUrl: '../checklist-visita/checklist-visita.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChecklistVisitaTematicaComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private registry = inject(ChecklistRegistryService);
+
   readonly folioInput = input<string>();
   readonly attachmentChecklistKey = STORAGE_KEY;
   readonly currentPerformer = this.registry.currentPerformerName();
   readonly statusVerifying = signal(true);
   readonly approvedByServer = signal(false);
   readonly statusVerificationError = signal('');
+  readonly mostrarQrModal = signal(false);
+  readonly mostrarFichaModal = signal(false);
+  readonly baseRoute = this.router.url.startsWith('/administrador') ? '/administrador' : '/colaborador';
 
   readonly phases: ProcedurePhase[] = [
     {
@@ -65,7 +71,7 @@ export class ChecklistVisitaTematicaComponent implements OnInit {
         { id: 'tematica-notificacion-7', description: 'Confirmar la atención de la visita temática entregando la Solicitud Interna de Servicios Educativos al académico o instructor responsable.' },
         { id: 'tematica-notificacion-8', description: 'Apartar fecha y hora en la agenda de aulas para su uso.' },
         { id: 'tematica-notificacion-9', description: 'Solicitar apoyo logístico a Horticultura mediante el formato de solicitud de servicio para los círculos de bancas, si aplica (72 horas antes y con las firmas correspondientes).', requiresAttachment: true },
-        { id: 'tematica-notificacion-10', description: 'Enviar por correo el Programa de servicio educativo en PDF a Marketing, al profesor responsable y al académico involucrado (72 horas antes).' },
+        { id: 'tematica-notificacion-10', description: 'Enviar por correo el Programa de servicio educativo en PDF a Marketing, al profesor responsable y al académico involucrado (72 horas antes).', requiresAttachment: true },
         { id: 'tematica-notificacion-11', description: 'Redactar y entregar oficio al Director de la DASU con fecha, hora, institución y número de estudiantes (72 horas antes).', requiresAttachment: true }
       ]
     },
@@ -122,11 +128,18 @@ export class ChecklistVisitaTematicaComponent implements OnInit {
   ngOnInit(): void {
     const folio = this.folioInput() ?? this.route.snapshot.queryParamMap.get('folio') ?? localStorage.getItem(`${STORAGE_KEY}:active`) ?? '';
     this.checklist.set(this.loadState(folio));
+    this.verificarAprobacion(folio);
+  }
+
+  private verificarAprobacion(folio: string): void {
+    this.statusVerificationError.set('');
     if (!folio) {
+      this.approvedByServer.set(false);
       this.statusVerifying.set(false);
       return;
     }
 
+    this.statusVerifying.set(true);
     this.registry.refreshRequestStatus(folio).subscribe({
       next: approved => {
         this.approvedByServer.set(approved);
@@ -141,18 +154,20 @@ export class ChecklistVisitaTematicaComponent implements OnInit {
   }
 
   updateFolio(folio: string): void {
+    const limpio = folio.trim();
     const current = this.checklist();
-    if (folio === current.folio) return;
+    if (limpio === current.folio) return;
 
-    const next = this.hasSavedState(folio)
-      ? this.loadState(folio)
+    const next = this.hasSavedState(limpio)
+      ? this.loadState(limpio)
       : !current.folio
-        ? { ...current, folio }
-        : this.createInitialState(folio);
+        ? { ...current, folio: limpio }
+        : this.createInitialState(limpio);
 
     this.persistState(current);
     this.checklist.set(next);
     this.persistState(next);
+    this.verificarAprobacion(limpio);
   }
 
   updateStep(id: string, changes: Partial<StepProgress>): void {

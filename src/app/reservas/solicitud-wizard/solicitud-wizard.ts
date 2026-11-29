@@ -1,8 +1,8 @@
-import { Component, ChangeDetectionStrategy, inject, signal, computed, AfterViewInit, OnInit, ElementRef, viewChild, effect } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, AfterViewInit, OnInit, OnDestroy, ElementRef, viewChild, effect } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NgOptimizedImage } from '@angular/common';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import flatpickr from 'flatpickr';
 import { Spanish } from 'flatpickr/dist/l10n/es.js';
@@ -26,23 +26,29 @@ export function serviciosValidator(): ValidatorFn {
     return null;
   };
 }
+
 @Component({
   selector: 'app-solicitud-wizard',
   standalone: true,
-  imports: [ReactiveFormsModule, NgOptimizedImage, HeaderComponent, RouterOutlet],
+  imports: [ReactiveFormsModule, NgOptimizedImage, HeaderComponent],
   templateUrl: './solicitud-wizard.html',
   styleUrl: './solicitud-wizard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SolicitudWizardComponent implements OnInit, AfterViewInit {
+export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestroy {
   private fb = inject(FormBuilder).nonNullable;
   private router = inject(Router);
   private http = inject(HttpClient);
   private checklistRegistry = inject(ChecklistRegistryService);
+
   fechaInput = viewChild<ElementRef>('fechaInput');
   fechaContainer = viewChild<ElementRef>('fechaContainer');
   horaInput = viewChild<ElementRef>('horaInput');
   horaContainer = viewChild<ElementRef>('horaContainer');
+
+  private fpFecha?: { destroy(): void };
+  private fpHora?: { destroy(): void };
+
   pasoActual = signal<number>(1);
   archivoFisico: File | null = null;
   nombreArchivo = signal<string>('');
@@ -63,7 +69,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
   private regexNombres = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.,'-]+$/;
   private regexDireccion = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.,#()°"'-]+$/;
   private regexAlfanumerico = /^[a-zA-Z0-9\s\/-]+$/;
-  // Permite números con o sin "$", comas y "MXN" (ej. 350, 350.00, $350.00 MXN)
   private regexMonto = /^\$?\s*\d+(,\d{3})*(\.\d{1,2})?(\s*MXN)?$/i;
 
   constructor() {
@@ -72,7 +77,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
       this.solicitudForm.controls.titular.setValue(nombreEscuela ?? '', { emitEvent: false });
     });
 
-    // 2. Actualizar automáticamente el monto_pagar con el 50% de anticipo (o montoTotal) y mantenerlo bloqueado
+    // 2. Actualizar automáticamente el monto_pagar con el 50% de anticipo
     effect(() => {
       const anticipo = this.montoAnticipo();
       this.solicitudForm.controls.monto_pagar.setValue(anticipo.toFixed(2), { emitEvent: false });
@@ -138,6 +143,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
   });
 
   montoAnticipo = computed(() => this.montoTotal() * 0.5);
+
   ngOnInit(): void {
     this.http.get<{ limiteVisitantes: number; diasFestivos: { id: number; fecha: string; nombre: string }[] }>('/api/configuracion')
       .subscribe({
@@ -154,13 +160,19 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     this.inicializarCalendarios();
   }
 
+  ngOnDestroy(): void {
+    this.fpFecha?.destroy();
+    this.fpHora?.destroy();
+  }
+
   inicializarCalendarios(): void {
     if (this.fechaInput()?.nativeElement) {
       const minDate = new Date();
       minDate.setDate(minDate.getDate() + 14);
       const bloqueadas = new Set(this.fechasBloqueadas());
 
-      flatpickr(this.fechaInput()!.nativeElement, {
+      this.fpFecha?.destroy();
+      this.fpFecha = flatpickr(this.fechaInput()!.nativeElement, {
         locale: Spanish,
         minDate: minDate,
         appendTo: this.fechaContainer()!.nativeElement,
@@ -182,12 +194,13 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
           this.solicitudForm.controls.fecha.setValue(dateStr);
           this.solicitudForm.controls.fecha.markAsTouched();
         }
-      });
+      }) as unknown as { destroy(): void };
     }
 
     if (this.horaInput()?.nativeElement) {
-      flatpickr(this.horaInput()!.nativeElement, {
-        appendTo: this.horaContainer()!.nativeElement, // <--- CLAVE: Lo mete dentro del input-group
+      this.fpHora?.destroy();
+      this.fpHora = flatpickr(this.horaInput()!.nativeElement, {
+        appendTo: this.horaContainer()!.nativeElement,
         enableTime: true,
         noCalendar: true,
         dateFormat: 'H:i',
@@ -201,7 +214,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
           this.solicitudForm.controls.hora.setValue(dateStr);
           this.solicitudForm.controls.hora.markAsTouched();
         }
-      });
+      }) as unknown as { destroy(): void };
     }
   }
 
@@ -292,7 +305,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
   irAPaso(paso: number): void {
     const actual = this.pasoActual();
 
-    // Validar Paso 1 antes de avanzar
     if (paso > actual && actual === 1 && !this.esPasoValido(1)) {
       this.solicitudForm.markAllAsTouched();
       const errores = this.obtenerCamposInvalidosPaso1();
@@ -300,7 +312,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    // Validar Paso 3 antes de avanzar
     if (paso > actual && actual === 3 && !this.esPasoValido(3)) {
       this.solicitudForm.controls.titular.markAsTouched();
       this.solicitudForm.controls.monto_pagar.markAsTouched();
@@ -313,7 +324,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    // Si entra al Paso 3 y el monto a pagar está vacío, sugerimos el 50% de anticipo
     if (paso === 3 && !this.solicitudForm.controls.monto_pagar.value && this.montoAnticipo() > 0) {
       this.solicitudForm.controls.monto_pagar.setValue(this.montoAnticipo().toFixed(2));
     }
@@ -328,7 +338,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
   }
 
   enviarSolicitud(): void {
-    // Candado estricto: evita múltiples clics rápidos o reenvíos si ya tiene folio
     if (this.enviandoSolicitud() || this.folioAsignado()) {
       return;
     }
@@ -348,7 +357,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     this.enviandoSolicitud.set(true);
 
     const formVal = this.solicitudForm.getRawValue();
-    // Limpiamos "$" Carlos, comas o "MXN" del monto_pagar para enviar un número limpio a Python
     const montoLimpio = String(formVal.monto_pagar).replace(/[^0-9.]/g, '') || String(this.montoAnticipo());
 
     const datosParaPython = {
@@ -378,7 +386,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
         error: (err) => {
           this.enviandoSolicitud.set(false);
           console.error('Error del servidor:', err);
-          alert('Hubo un problema de conexión al guardar la solicitud. Intenta nuevamente.');
+          alert(err?.error?.detail || 'Hubo un problema de conexión al guardar la solicitud. Intenta nuevamente.');
         }
       });
   }
@@ -392,10 +400,9 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     const raw = this.solicitudForm.getRawValue();
     const folio = this.folioAsignado() || 'SIN-FOLIO';
 
-    // Encabezado Institucional
-    doc.setFillColor(24, 53, 36); // Verde oscuro institucional
+    doc.setFillColor(24, 53, 36);
     doc.rect(0, 0, 210, 32, 'F');
-    doc.setFillColor(143, 186, 66); // Franja verde claro
+    doc.setFillColor(143, 186, 66);
     doc.rect(0, 32, 210, 3, 'F');
 
     doc.setTextColor(255, 255, 255);
@@ -406,7 +413,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     doc.setFont('helvetica', 'normal');
     doc.text('ÁREA DE EDUCACIÓN Y DIVULGACIÓN · ACUSE DE SOLICITUD DE VISITA', 14, 22);
 
-    // Caja de Folio a la derecha
     doc.setFillColor(255, 255, 255);
     doc.roundedRect(145, 7, 51, 18, 2, 2, 'F');
     doc.setTextColor(24, 53, 36);
@@ -417,13 +423,11 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     doc.setTextColor(30, 132, 69);
     doc.text(folio, 170.5, 21, { align: 'center' });
 
-    // Fecha de emisión
     doc.setTextColor(90, 90, 90);
     doc.setFontSize(8.5);
     doc.setFont('helvetica', 'normal');
     doc.text(`Fecha de emisión: ${new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' })}`, 14, 42);
 
-    // Tabla 1: Datos de la Institución y Contacto
     const direccionCompleta = `${raw.calle} #${raw.num_ext}${raw.num_int ? ' Int. ' + raw.num_int : ''}, Col. ${raw.colonia}, C.P. ${raw.cp}, ${raw.municipio}`;
     autoTable(doc, {
       startY: 46,
@@ -444,7 +448,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     let currentY = (doc as any).lastAutoTable.finalY + 8;
 
-    // Tabla 2: Detalles de la Visita y Asistentes
     const nombresServicios: Record<string, string> = {
       visita_guiada: 'Visita Guiada ($30.00 MXN)',
       visita_tematica: 'Visita Temática ($99.00 MXN)',
@@ -482,7 +485,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     currentY = (doc as any).lastAutoTable.finalY + 8;
 
-    // Tabla 3: Resumen Financiero y Pago
     const formatoMoneda = (val: number) => val.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
     autoTable(doc, {
@@ -504,7 +506,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     currentY = (doc as any).lastAutoTable.finalY + 10;
 
-    // Aviso importante al pie
     doc.setFillColor(209, 231, 222);
     doc.roundedRect(14, currentY, 182, 20, 2, 2, 'F');
     doc.setTextColor(24, 53, 36);
@@ -525,7 +526,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     const doc = new jsPDF();
     const folio = this.folioAsignado() || 'PRE-REGISTRO';
 
-    // Encabezado Institucional
     doc.setFillColor(24, 53, 36);
     doc.rect(0, 0, 210, 28, 'F');
     doc.setFillColor(143, 186, 66);
@@ -539,7 +539,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     doc.setFont('helvetica', 'normal');
     doc.text('POLÍTICAS DE SERVICIO, CÓDIGO DE COMPORTAMIENTO Y RECOMENDACIONES', 14, 21);
 
-    // 1. Políticas de Servicio y Pagos
     autoTable(doc, {
       startY: 36,
       theme: 'grid',
@@ -560,7 +559,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     let currentY = (doc as any).lastAutoTable.finalY + 6;
 
-    // 2. Código de Comportamiento
     autoTable(doc, {
       startY: currentY,
       theme: 'grid',
@@ -587,7 +585,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     currentY = (doc as any).lastAutoTable.finalY + 6;
 
-    // 3. Recomendaciones
     autoTable(doc, {
       startY: currentY,
       theme: 'grid',

@@ -5,13 +5,13 @@
     <header class="encabezado-institucional">
       <div class="header-brand">
         <div class="d-flex align-items-center gap-3">
-          <img src="assets/logo-BUAP.jpg" alt="Logo BUAP" class="logo-institucional" priority />
+          <img src="assets/logo-BUAP.jpg" alt="Logo BUAP" class="logo-institucional" />
           <div>
             <h1>Jardín Botánico Universitario</h1>
             <span class="subtitulo-header">Área de Educación y Divulgación — Evaluación de Servicios</span>
           </div>
         </div>
-        <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-institucional" priority />
+        <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-institucional"  />
       </div>
     </header>
 
@@ -179,6 +179,10 @@
                   <input id="horaInicio" type="time" class="form-control" formControlName="horaInicio" />
                 </div>
                 <div class="mb-2">
+                  <label for="adelantoInicio" class="form-label small">Adelanto (minutos)</label>
+                  <input id="adelantoInicio" type="number" min="0" class="form-control" formControlName="adelantoInicio" />
+                </div>
+                <div class="mb-2">
                   <label for="retrasoInicio" class="form-label small">Retraso (minutos)</label>
                   <input id="retrasoInicio" type="number" min="0" class="form-control" formControlName="retrasoInicio" />
                 </div>
@@ -233,9 +237,16 @@
         </section>
 
         <!-- ACCIONES FINALES -->
+        @if (mensajeExito()) {
+          <div class="alert alert-success" role="status">{{ mensajeExito() }}</div>
+        }
+        @if (mensajeError()) {
+          <div class="alert alert-danger" role="alert">{{ mensajeError() }}</div>
+        }
         <div class="form-actions">
-          <button type="button" class="btn btn-siguiente px-4 py-2" (click)="guardarEvaluacion()">
-            <i class="fa-solid fa-floppy-disk me-2"></i> Guardar Evaluación Interna
+          <button type="button" class="btn btn-siguiente px-4 py-2" [disabled]="guardando()" (click)="guardarEvaluacion()">
+            <i class="fa-solid fa-floppy-disk me-2"></i>
+            {{ guardando() ? 'Guardando...' : 'Guardar Evaluación Interna' }}
           </button>
         </div>
 

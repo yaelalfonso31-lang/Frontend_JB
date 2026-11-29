@@ -41,9 +41,9 @@ export class Dashboard implements OnInit {
     // (Podemos apuntar a un endpoint específico o filtrar las del monitor)
     this.http.get<any>('/api/colaborador/resumen').subscribe({
       next: (data) => {
-        this.totalPendientes.set(data.pendientes ?? 3);
-        this.visitasHoy.set(data.visitasHoy ?? 1);
-        this.totalAsignadas.set(data.totalAsignadas ?? 9);
+        this.totalPendientes.set(data.pendientes ?? 0);
+        this.visitasHoy.set(data.visitasHoy ?? 0);
+        this.totalAsignadas.set(data.totalAsignadas ?? 0);
         this.tareasAsignadas.set(data.tareas ?? []);
       },
       error: (err) => {

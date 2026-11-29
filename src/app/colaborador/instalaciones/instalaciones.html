@@ -1,30 +1,35 @@
 <div class="instalaciones-container">
   <div class="header-section">
     <div>
-      <h1><i class="bi bi-tools"></i> Módulo de Instalaciones</h1>
-      <p>Bitácora de estado general y reportes de áreas del jardín.</p>
+      <h1><i class="bi bi-envelope-paper-fill"></i> Solicitudes de Servicio (Horticultura y Limpieza)</h1>
+      <p>Solicita la preparación y limpieza de zonas/bancas para visitas guiadas y envía el formato oficial por correo.</p>
     </div>
     <button class="btn-primary" (click)="abrirModal()">
-      <i class="bi bi-plus-lg"></i> Nuevo Reporte de Estado
+      <i class="bi bi-plus-lg"></i> Nueva Solicitud de Servicio
     </button>
   </div>
 
+  @if (exitoMensaje()) {
+    <div class="alert alert-success" role="status">
+      <i class="bi bi-check-circle-fill me-2"></i> {{ exitoMensaje() }}
+    </div>
+  }
   @if (errorMensaje() && !mostrarModal()) {
     <div class="instalaciones-alert" role="alert">{{ errorMensaje() }}</div>
   }
 
   <div class="stats-grid">
-    <div class="stat-card stat-success">
-      <div class="stat-label"><i class="bi bi-check-circle-fill me-1"></i> Zonas Operativas</div>
-      <div class="stat-number">{{ cantOperativos() }}</div>
-    </div>
     <div class="stat-card stat-warning">
-      <div class="stat-label"><i class="bi bi-cone-striped me-1"></i> En Mantenimiento</div>
-      <div class="stat-number">{{ cantMantenimiento() }}</div>
+      <div class="stat-label"><i class="bi bi-hourglass-split me-1"></i> Pendientes</div>
+      <div class="stat-number">{{ cantPendientes() }}</div>
     </div>
-    <div class="stat-card stat-danger">
-      <div class="stat-label"><i class="bi bi-x-octagon-fill me-1"></i> Cerradas al Público</div>
-      <div class="stat-number">{{ cantCerrados() }}</div>
+    <div class="stat-card stat-info">
+      <div class="stat-label"><i class="bi bi-tools me-1"></i> En Proceso</div>
+      <div class="stat-number">{{ cantEnProceso() }}</div>
+    </div>
+    <div class="stat-card stat-success">
+      <div class="stat-label"><i class="bi bi-check-circle-fill me-1"></i> Completadas</div>
+      <div class="stat-number">{{ cantCompletados() }}</div>
     </div>
   </div>
 
@@ -32,45 +37,83 @@
     <table>
       <thead>
         <tr>
-          <th>Zona / Área</th>
-          <th>Estado Actual</th>
-          <th>Descripción / Detalle</th>
-          <th>Fecha</th>
-          <th>Reportado Por</th>
-          <th>Documento</th>
+          <th>Folio</th>
+          <th>Fecha del Servicio</th>
+          <th>Tipo / Zona</th>
+          <th>Trabajo Solicitado</th>
+          <th>Estado</th>
+          <th>Correo</th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (rep of reportes(); track rep.id) {
+        @for (srv of solicitudes(); track srv.id) {
         <tr>
-          <td><strong><i class="bi bi-geo-alt me-1"></i> {{ rep.zona }}</strong></td>
+          <td>
+            <strong>#{{ srv.folio_servicio }}</strong>
+            @if (srv.solicitud_visita_folio) {
+              <div><small class="text-muted">Visita: {{ srv.solicitud_visita_folio }}</small></div>
+            }
+          </td>
+          <td>
+            <strong>{{ srv.fecha_servicio }}</strong>
+            <div><small class="text-muted">Emitida: {{ srv.fecha_emision }}</small></div>
+          </td>
+          <td>
+            <strong>{{ etiquetaTipo(srv.tipo_servicio) }}</strong>
+            @if (srv.zona) {
+              <div><small><i class="bi bi-geo-alt"></i> {{ srv.zona }}</small></div>
+            }
+          </td>
+          <td>
+            <div>{{ srv.descripcion }}</div>
+            @if (srv.observaciones) {
+              <small class="text-muted">Obs: {{ srv.observaciones }}</small>
+            }
+          </td>
           <td>
             <select
               class="estado-select"
-              [value]="rep.estado"
+              [value]="srv.estado"
               [disabled]="estadoActualizando() !== null"
-              [attr.aria-label]="'Estado actual de ' + rep.zona"
-              (change)="actualizarEstado(rep, $any($event.target).value)"
+              [attr.aria-label]="'Estado de solicitud ' + srv.folio_servicio"
+              (change)="actualizarEstado(srv, $any($event.target).value)"
             >
-              <option value="operativo">Operativo</option>
-              <option value="mantenimiento">Mantenimiento</option>
-              <option value="cerrado">Cerrado</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="en_proceso">En proceso</option>
+              <option value="completado">Completado</option>
             </select>
           </td>
-          <td>{{ rep.descripcion }}</td>
-          <td>{{ rep.fechaReporte }}</td>
-          <td><i class="bi bi-person-badge me-1"></i> {{ rep.reportadoPor }}</td>
           <td>
-            <button type="button" class="pdf-request-button" (click)="descargarSolicitudServicio(rep)">
-              <i class="bi bi-file-earmark-pdf"></i> Solicitud de Servicio
-            </button>
+            @if (srv.enviado_correo) {
+              <span class="badge bg-success"><i class="bi bi-check2"></i> Enviado</span>
+              <div><small class="text-muted">{{ srv.correo_destino }}</small></div>
+            } @else {
+              <span class="badge bg-secondary">Sin enviar</span>
+            }
+          </td>
+          <td>
+            <div class="d-flex flex-column gap-1">
+              <button type="button" class="pdf-request-button" (click)="descargarSolicitudServicio(srv)">
+                <i class="bi bi-file-earmark-pdf"></i> PDF Oficial
+              </button>
+              <button
+                type="button"
+                class="pdf-request-button"
+                [disabled]="enviandoId() === srv.id"
+                (click)="enviarCorreoConPdf(srv)"
+              >
+                <i class="bi bi-send-fill"></i>
+                {{ enviandoId() === srv.id ? 'Enviando...' : 'Enviar Correo' }}
+              </button>
+            </div>
           </td>
         </tr>
         } @empty {
         <tr>
-          <td colspan="6" class="no-results">
+          <td colspan="7" class="no-results">
             <i class="bi bi-clipboard-x"></i>
-            <p>No hay reportes registrados en la bitácora.</p>
+            <p>No hay solicitudes de servicio registradas todavía.</p>
           </td>
         </tr>
         }
@@ -85,49 +128,89 @@
         <div>
           <p class="form-kicker">Jardín Botánico Universitario BUAP</p>
           <h3><i class="bi bi-clipboard2-plus"></i> Solicitud de Servicio</h3>
-          <span>Nuevo reporte de estado de instalaciones</span>
+          <span>Apoyo logístico / limpieza de espacios para visitas educativas</span>
         </div>
-        <button class="close-btn" (click)="cerrarModal()"><i class="bi bi-x-lg"></i></button>
+        <button class="close-btn" type="button" (click)="cerrarModal()"><i class="bi bi-x-lg"></i></button>
       </div>
 
       <div class="modal-body">
-        <div class="form-reference">FORMATO DE SOLICITUD · INSTALACIONES</div>
+        <div class="form-reference">FORMATO OFICIAL · SOLICITUD DE SERVICIO (72 HORAS DE ANTICIPACIÓN)</div>
+
         <div class="form-row">
           <div class="form-group">
-            <label for="zonaSolicitud">Zona o instalación solicitada</label>
-            <input id="zonaSolicitud" type="text" placeholder="Ej. Invernadero principal, sendero sur..." [ngModel]="nuevaZona()"
-              (ngModelChange)="nuevaZona.set($event)" />
+            <label for="fechaServicio">Fecha requerida del servicio *</label>
+            <input id="fechaServicio" type="date" [ngModel]="fechaServicio()" (ngModelChange)="fechaServicio.set($event)" />
           </div>
           <div class="form-group">
-            <label for="estadoSolicitud">Estado actual</label>
-            <select id="estadoSolicitud" [ngModel]="nuevoEstado()" (ngModelChange)="nuevoEstado.set($event)">
-              <option value="operativo">Operativo</option>
-              <option value="mantenimiento">Mantenimiento</option>
-              <option value="cerrado">Cerrado al público</option>
+            <label for="tipoServicio">Tipo de servicio *</label>
+            <select id="tipoServicio" [ngModel]="tipoServicio()" (ngModelChange)="tipoServicio.set($event)">
+              <option value="servicio_especial">Servicio Especial (Visitas / Limpieza)</option>
+              <option value="mantenimiento_preventivo">Mantenimiento Preventivo</option>
+              <option value="mantenimiento_correctivo">Mantenimiento Correctivo</option>
+              <option value="obra_civil">Obra Civil / Construcción</option>
             </select>
           </div>
         </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="areaSolicitante">Área solicitante</label>
+            <input id="areaSolicitante" type="text" [ngModel]="areaSolicitante()" (ngModelChange)="areaSolicitante.set($event)" />
+          </div>
+          <div class="form-group">
+            <label for="folioVisita">Folio de visita asociado (Opcional)</label>
+            <input id="folioVisita" type="text" placeholder="Ej. BUAP-1-20261205" [ngModel]="folioVisita()" (ngModelChange)="folioVisita.set($event)" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nombreSolicitante">Nombre del solicitante</label>
+            <input id="nombreSolicitante" type="text" placeholder="Ej. Carlos Alberto Ruiz Jiménez" [ngModel]="nombreSolicitante()" (ngModelChange)="nombreSolicitante.set($event)" />
+          </div>
+          <div class="form-group">
+            <label for="zonaSolicitud">Zona / Espacio solicitado</label>
+            <input id="zonaSolicitud" type="text" placeholder="Ej. Primer círculo de bancas - Arboretum" [ngModel]="zona()" (ngModelChange)="zona.set($event)" />
+          </div>
+        </div>
+
         <div class="form-group">
-          <label for="descripcionSolicitud">Descripción de la solicitud / trabajo requerido</label>
-          <textarea id="descripcionSolicitud" rows="5" placeholder="Describe el estado actual, el servicio o trabajo requerido..." [ngModel]="nuevaDescripcion()"
-            (ngModelChange)="nuevaDescripcion.set($event)"></textarea>
+          <label for="descripcionSolicitud">Descripción del trabajo solicitado *</label>
+          <textarea id="descripcionSolicitud" rows="3"
+            placeholder="Ej. Limpieza de las bancas del primer círculo del área del arboretum para el día..."
+            [ngModel]="descripcion()" (ngModelChange)="descripcion.set($event)"></textarea>
         </div>
-        <div class="signature-row">
-          <span>Solicitante</span>
-          <span>Vo. Bo. / Autorización</span>
+
+        <div class="form-group">
+          <label for="observacionesSolicitud">Observaciones (Horario de la visita, requerimientos extra)</label>
+          <input id="observacionesSolicitud" type="text"
+            placeholder="Ej. El servicio educativo de visita guiada dará inicio a las 9:00 hrs."
+            [ngModel]="observaciones()" (ngModelChange)="observaciones.set($event)" />
         </div>
+
+        <div class="form-group">
+          <label for="correoDestino">Correo(s) destino (Horticultura / Limpieza)</label>
+          <input id="correoDestino" type="text" placeholder="limpieza@correo.buap.mx"
+            [ngModel]="correoDestino()" (ngModelChange)="correoDestino.set($event)" />
+          <label class="d-flex align-items-center gap-2 mt-2" style="font-weight: 600; cursor: pointer;">
+            <input type="checkbox" [checked]="enviarAlGuardar()" (change)="enviarAlGuardar.set($any($event.target).checked)" />
+            Enviar automáticamente por correo con el formato PDF oficial adjunto al guardar
+          </label>
+        </div>
+
         @if (errorMensaje()) {
           <p class="instalaciones-alert modal-error" role="alert">{{ errorMensaje() }}</p>
         }
       </div>
 
       <div class="modal-actions">
-        <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+        <button class="btn-secondary" type="button" (click)="cerrarModal()">Cancelar</button>
         <button class="btn-secondary" type="button" (click)="descargarSolicitudActual()">
-          <i class="bi bi-file-earmark-pdf"></i> Descargar formato
+          <i class="bi bi-file-earmark-pdf"></i> Vista previa PDF
         </button>
-        <button class="btn-primary" [disabled]="guardando()" (click)="guardarReporte()">
-          <i class="bi bi-check2-circle"></i> {{ guardando() ? 'Guardando...' : 'Guardar Solicitud' }}
+        <button class="btn-primary" type="button" [disabled]="guardando()" (click)="guardarSolicitud()">
+          <i class="bi bi-send-check-fill"></i>
+          {{ guardando() ? 'Guardando y enviando...' : (enviarAlGuardar() ? 'Guardar y Enviar Correo' : 'Solo Guardar') }}
         </button>
       </div>
     </div>

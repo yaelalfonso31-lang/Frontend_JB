@@ -1,9 +1,7 @@
 <footer class="jb-footer">
     <div class="footer-container">
 
-        <!-- ============================================================
-         TOP: marca + slogan + suscripción
-         ============================================================ -->
+        <!-- TOP: marca -->
         <div class="footer-top">
             <div class="footer-brand">
                 <div class="footer-brand__name">
@@ -13,9 +11,7 @@
             </div>
         </div>
 
-        <!-- ============================================================
-         MIDDLE: 3 columnas
-         ============================================================ -->
+        <!-- MIDDLE: 3 columnas -->
         <div class="footer-middle">
 
             <!-- Columna: Contacto -->
@@ -28,11 +24,11 @@
                     </li>
                     <li>
                         <span class="footer-list__icon"><i class="bi bi-telephone-fill"></i></span>
-                        <a href="tel:+522222295500">+52 222 229 5500</a>
+                        <a href="tel:+522222295500">+52 222 229 5500 ext. 7033</a>
                     </li>
                     <li>
                         <span class="footer-list__icon"><i class="bi bi-geo-alt-fill"></i></span>
-                        <a href="https://maps.google.com/?q=Ciudad+Universitaria+BUAP" target="_blank"
+                        <a href="https://maps.google.com/?q=Jardin+Botanico+Universitario+BUAP" target="_blank"
                             rel="noopener noreferrer">
                             Ciudad Universitaria, BUAP
                         </a>
@@ -58,7 +54,7 @@
                     </li>
                     <li>
                         <span class="footer-list__icon"><i class="bi bi-journal-text"></i></span>
-                        <a href="javascript:void(0)" (click)="irAReglamentoJardin()">Reglamento del jardín</a>
+                        <a routerLink="/reglamento-jardin">Reglamento del jardín</a>
                     </li>
                 </ul>
             </div>
@@ -70,37 +66,36 @@
                     Entérate de talleres, visitas y eventos especiales.
                 </p>
                 <div class="social-links">
-                    <a href="https://www.facebook.com/JardinBotanicoBUAP" class="social-icon social-icon--fb"
-                        aria-label="Facebook">
+                    <a href="https://www.facebook.com/JardinBotanicoBUAP" target="_blank" rel="noopener noreferrer"
+                        class="social-icon social-icon--fb" aria-label="Facebook">
                         <i class="bi bi-facebook"></i>
                     </a>
-                    <a href="https://www.instagram.com/jardinbuap/" class="social-icon social-icon--ig"
-                        aria-label="Instagram">
+                    <a href="https://www.instagram.com/jardinbuap/" target="_blank" rel="noopener noreferrer"
+                        class="social-icon social-icon--ig" aria-label="Instagram">
                         <i class="bi bi-instagram"></i>
                     </a>
-                    <a href="https://www.youtube.com/@BUAPoficial" class="social-icon social-icon--yt"
-                        aria-label="YouTube">
+                    <a href="https://www.youtube.com/@BUAPoficial" target="_blank" rel="noopener noreferrer"
+                        class="social-icon social-icon--yt" aria-label="YouTube">
                         <i class="bi bi-youtube"></i>
                     </a>
-                    <a href="https://x.com/jardinbuap" class="social-icon social-icon--x" aria-label="X (Twitter)">
+                    <a href="https://x.com/jardinbuap" target="_blank" rel="noopener noreferrer"
+                        class="social-icon social-icon--x" aria-label="X (Twitter)">
                         <i class="bi bi-twitter-x"></i>
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- ============================================================
-         BOTTOM: copyright + legales
-         ============================================================ -->
+        <!-- BOTTOM: copyright + legales -->
         <div class="footer-bottom">
             <p class="footer-bottom__copy">
                 <i class="bi bi-c-circle me-1"></i>
                 {{ anioActual }} Jardín Botánico Universitario BUAP. Todos los derechos reservados.
             </p>
             <div class="legal-links">
-                <a href="#"><i class="bi bi-shield-lock-fill me-1"></i>Aviso de Privacidad</a>
+                <a routerLink="/reglamento-jardin"><i class="bi bi-file-earmark-text-fill me-1"></i>Reglamento y Políticas</a>
                 <span class="legal-links__sep" aria-hidden="true">·</span>
-                <a href="#"><i class="bi bi-file-earmark-text-fill me-1"></i>Términos y Condiciones</a>
+                <a routerLink="/centro-ayuda"><i class="bi bi-life-preserver me-1"></i>Soporte y Contacto</a>
             </div>
         </div>
 

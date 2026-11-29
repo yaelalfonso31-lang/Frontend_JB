@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ChecklistDocumentUploadComponent } from '../checklists/checklist-document-upload';
 import { downloadChecklistPdf } from '../checklists/checklist-pdf';
 import { ChecklistRegistryService } from '../checklists/checklist-registry.service';
+import { EncuestaQrModalComponent } from '../../shared/encuesta-qr-modal/encuesta-qr-modal';
+import { FichaVisitantesModalComponent } from '../../shared/ficha-visitantes-modal/ficha-visitantes-modal';
 
 interface ProcedureStep {
   id: string;
@@ -35,20 +36,25 @@ const STORAGE_KEY = 'jbuap-checklist-visita-guiada-taller';
 @Component({
   selector: 'app-checklist-visita-taller',
   standalone: true,
-  imports: [RouterLink, ChecklistDocumentUploadComponent],
+  imports: [RouterLink, ChecklistDocumentUploadComponent, EncuestaQrModalComponent, FichaVisitantesModalComponent],
   templateUrl: './checklist-visita-taller.html',
   styleUrl: '../checklist-visita/checklist-visita.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChecklistVisitaTallerComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private registry = inject(ChecklistRegistryService);
+
   readonly folioInput = input<string>();
   readonly attachmentChecklistKey = STORAGE_KEY;
   readonly currentPerformer = this.registry.currentPerformerName();
   readonly statusVerifying = signal(true);
   readonly approvedByServer = signal(false);
   readonly statusVerificationError = signal('');
+  readonly mostrarQrModal = signal(false);
+  readonly mostrarFichaModal = signal(false);
+  readonly baseRoute = this.router.url.startsWith('/administrador') ? '/administrador' : '/colaborador';
 
   readonly phases: ProcedurePhase[] = [
     {
@@ -70,7 +76,7 @@ export class ChecklistVisitaTallerComponent implements OnInit {
         { id: 'taller-notificacion-12', description: 'Solicitar el recurso económico para comprar material mediante el formato de solicitud de compras (15 días de anticipación).', requiresAttachment: true },
         { id: 'taller-notificacion-13', description: 'Preparar el material necesario y un stock excedente para 20 personas.' },
         { id: 'taller-notificacion-14', description: 'Solicitar apoyo logístico a Horticultura mediante el formato de solicitud de servicio para círculos de bancas, mesas y bancos, si aplica (72 horas antes y con las firmas correspondientes).', requiresAttachment: true },
-        { id: 'taller-notificacion-15', description: 'Enviar por correo el Programa de servicio educativo en PDF a Marketing, al profesor responsable y a los académicos e instructores involucrados (72 horas antes).' },
+        { id: 'taller-notificacion-15', description: 'Enviar por correo el Programa de servicio educativo en PDF a Marketing, al profesor responsable y a los académicos e instructores involucrados (72 horas antes).', requiresAttachment: true },
         { id: 'taller-notificacion-16', description: 'Redactar y entregar oficio al Director de la DASU con fecha, hora, institución y número de estudiantes (72 horas antes).', requiresAttachment: true }
       ]
     },
@@ -129,11 +135,18 @@ export class ChecklistVisitaTallerComponent implements OnInit {
   ngOnInit(): void {
     const folio = this.folioInput() ?? this.route.snapshot.queryParamMap.get('folio') ?? localStorage.getItem(`${STORAGE_KEY}:active`) ?? '';
     this.checklist.set(this.loadState(folio));
+    this.verificarAprobacion(folio);
+  }
+
+  private verificarAprobacion(folio: string): void {
+    this.statusVerificationError.set('');
     if (!folio) {
+      this.approvedByServer.set(false);
       this.statusVerifying.set(false);
       return;
     }
 
+    this.statusVerifying.set(true);
     this.registry.refreshRequestStatus(folio).subscribe({
       next: approved => {
         this.approvedByServer.set(approved);
@@ -148,19 +161,21 @@ export class ChecklistVisitaTallerComponent implements OnInit {
   }
 
   updateFolio(folio: string): void {
+    const limpio = folio.trim();
     const current = this.checklist();
-    if (folio === current.folio) return;
+    if (limpio === current.folio) return;
 
-    const targetExists = this.hasSavedState(folio);
+    const targetExists = this.hasSavedState(limpio);
     const next = targetExists
-      ? this.loadState(folio)
+      ? this.loadState(limpio)
       : !current.folio
-        ? { ...current, folio }
-        : this.createInitialState(folio);
+        ? { ...current, folio: limpio }
+        : this.createInitialState(limpio);
 
     this.persistState(current);
     this.checklist.set(next);
     this.persistState(next);
+    this.verificarAprobacion(limpio);
   }
 
   updateStep(id: string, changes: Partial<StepProgress>): void {

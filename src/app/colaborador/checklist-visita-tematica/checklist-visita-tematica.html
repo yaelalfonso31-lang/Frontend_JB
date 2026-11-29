@@ -4,8 +4,7 @@
       <div>
         <p class="document-kicker"><i class="bi bi-flower1" aria-hidden="true"></i> Control de atención educativa</p>
         <h2><i class="bi bi-ui-checks" aria-hidden="true"></i> Lista de procedimientos</h2>
-        <p class="service-name"><i class="bi bi-brightness-high-fill" aria-hidden="true"></i> Servicio: Visita Temática
-        </p>
+        <p class="service-name"><i class="bi bi-brightness-high-fill" aria-hidden="true"></i> Servicio: Visita Temática</p>
       </div>
       <div class="document-actions">
         <label class="folio-field">
@@ -24,8 +23,7 @@
   @if (isLocked()) {
   <div class="approval-notice" role="status">
     <i class="bi bi-lock-fill" aria-hidden="true"></i>
-    {{ statusVerificationError() || (statusVerifying() ? 'Verificando aprobación de la solicitud...' : 'Este checklist
-    se habilitará cuando la solicitud esté aprobada.') }}
+    {{ statusVerificationError() || (statusVerifying() ? 'Verificando aprobación de la solicitud...' : 'Este checklist se habilitará cuando la solicitud esté aprobada.') }}
   </div>
   }
 
@@ -91,9 +89,17 @@
                   (change)="updateStep(step.id, { completed: $any($event.target).checked })" />
                 <span class="step-number">{{ stepIndex + 1 }}.</span>
                 <div class="procedure-copy">
+                  @if (step.id === 'previas-2' || step.id === 'dia-4') {
+                  <div class="mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="isLocked()"
+                      (click)="mostrarFichaModal.set(true)">
+                      <i class="bi bi-person-lines-fill me-1"></i> Abrir Ficha de Visitantes (VIEP)
+                    </button>
+                  </div>
+                  }
                   @if (hasServiceRequestLink(step.description)) {
                   {{ descriptionBeforeServiceLink(step.description) }}
-                  <a routerLink="/colaborador/instalaciones">formato de solicitud de servicio</a>
+                  <a [routerLink]="baseRoute + '/instalaciones'">formato de solicitud de servicio</a>
                   {{ descriptionAfterServiceLink(step.description) }}
                   } @else {
                   {{ step.description }}
@@ -107,9 +113,28 @@
                   }
                 </div>
               </label>
+
               @if (step.requiresAttachment) {
               <app-checklist-document-upload [checklistKey]="attachmentChecklistKey" [folio]="checklist().folio"
                 [stepId]="step.id" [disabled]="isLocked()"></app-checklist-document-upload>
+              }
+
+              @if (step.id === 'tematica-previas-3' || step.id === 'tematica-dia-6' || step.id === 'tematica-dia-13') {
+              <div class="mt-2">
+                <a [routerLink]="baseRoute + '/evaluacion-servicios'" [queryParams]="{ folio: checklist().folio }"
+                  class="btn btn-sm btn-outline-success">
+                  <i class="bi bi-clipboard2-pulse me-1"></i> Abrir Evaluación Interna
+                </a>
+              </div>
+              }
+
+              @if (step.id === 'tematica-dia-14') {
+              <div class="mt-2">
+                <button type="button" class="btn btn-sm btn-success" [disabled]="isLocked()"
+                  (click)="mostrarQrModal.set(true)">
+                  <i class="bi bi-qr-code me-1"></i> Mostrar QR de Encuesta de Satisfacción
+                </button>
+              </div>
               }
             </td>
             <td class="date-cell">
@@ -143,7 +168,23 @@
 
   <footer class="document-footer">
     <span><i class="bi bi-tree-fill" aria-hidden="true"></i> Jardín Botánico Universitario BUAP</span>
-    <span><i class="bi bi-cloud-check-fill" aria-hidden="true"></i> El avance se guarda automáticamente en este
-      navegador, separado por folio.</span>
+    <span><i class="bi bi-cloud-check-fill" aria-hidden="true"></i> El avance se guarda automáticamente en este navegador, separado por folio.</span>
   </footer>
 </form>
+
+@if (mostrarQrModal()) {
+  <app-encuesta-qr-modal
+    [folio]="checklist().folio"
+    tipoServicio="visita_guiada"
+    [instructorInicial]="currentPerformer"
+    (cerrar)="mostrarQrModal.set(false)">
+  </app-encuesta-qr-modal>
+}
+
+@if (mostrarFichaModal()) {
+  <app-ficha-visitantes-modal
+    [folio]="checklist().folio"
+    [guiaInicial]="currentPerformer"
+    (cerrar)="mostrarFichaModal.set(false)">
+  </app-ficha-visitantes-modal>
+}

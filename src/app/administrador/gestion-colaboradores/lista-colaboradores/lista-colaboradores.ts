@@ -237,6 +237,7 @@ export class ListaColaboradoresComponent implements OnInit {
   }
 
   eliminarColaborador(id: number) {
+    if (!confirm('¿Estás seguro de eliminar permanentemente a este colaborador?')) return;
     this.http.delete(`/api/colaboradores/${id}`).subscribe({
       next: () => {
         this.colaboradores.set(this.colaboradores().filter(col => col.id !== id));

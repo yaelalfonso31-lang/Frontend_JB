@@ -95,4 +95,60 @@
       </a>
     </div>
   </div>
+
+  <!-- Sección de Reporte Mensual SIGI (Excel con Gráficas ISO 9001) -->
+  <div class="quick-actions" style="margin-top: 1.5rem;">
+    <h2><i class="bi bi-file-earmark-spreadsheet-fill me-2"></i>Reporte Mensual Concentrado SIGI (ISO 9001)</h2>
+    <p class="text-muted mb-3" style="font-size: 0.9rem;">
+      Genera automáticamente el concentrado en Excel con las 6 hojas oficiales (Datos Crudos, Respuestas, Seguimiento, Evaluación, Satisfacción y Comparativo) y todas sus gráficas nativas.
+    </p>
+
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label for="mesSigi" class="form-label fw-bold small">Mes</label>
+        <select id="mesSigi" class="form-select" [ngModel]="mesSigi()" (ngModelChange)="mesSigi.set(+$event)">
+          @for (m of meses; track m.valor) {
+            <option [value]="m.valor">{{ m.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label for="anioSigi" class="form-label fw-bold small">Año</label>
+        <input id="anioSigi" type="number" class="form-control" min="2024" max="2035"
+          [ngModel]="anioSigi()" (ngModelChange)="anioSigi.set(+$event)" />
+      </div>
+
+      <div class="col-md-4">
+        <label for="visitantesAnt" class="form-label fw-bold small">
+          Visitantes mismo mes {{ anioSigi() - 1 }} (opcional)
+        </label>
+        <input id="visitantesAnt" type="number" class="form-control" min="0"
+          placeholder="Dejar vacío para usar dato de BD"
+          [ngModel]="visitantesAnterior()"
+          (ngModelChange)="visitantesAnterior.set($event === '' || $event === null ? null : +$event)" />
+      </div>
+
+      <div class="col-md-3">
+        <button type="button" class="btn btn-success w-100 fw-bold py-2"
+          [disabled]="generandoSigi()" (click)="descargarConcentradoSigi()">
+          <i class="bi bi-file-earmark-excel-fill me-2"></i>
+          {{ generandoSigi() ? 'Generando Excel...' : 'Descargar SIGI (.xlsx)' }}
+        </button>
+      </div>
+
+      <div class="col-12">
+        <label class="d-inline-flex align-items-center gap-2 small text-muted" style="cursor: pointer;">
+          <input type="checkbox" [checked]="incluirPendientes()"
+            (change)="incluirPendientes.set($any($event.target).checked)" />
+          Incluir también solicitudes pendientes (útil durante pruebas antes de aprobar visitas)
+        </label>
+      </div>
+    </div>
+
+    @if (errorSigi()) {
+      <div class="alert alert-danger mt-3 mb-0" role="alert">{{ errorSigi() }}</div>
+    }
+  </div>
+
 </div>

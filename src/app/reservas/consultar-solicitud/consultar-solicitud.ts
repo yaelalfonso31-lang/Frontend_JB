@@ -138,14 +138,16 @@ export class ConsultarSolicitudComponent {
     }
   };
 
-  buscarSolicitud(): void {
+  buscarSolicitud(preservarExito = false): void {
     const folioLimpio = this.folio.trim();
     const correoLimpio = this.correo.trim();
     if (!folioLimpio || !correoLimpio) return;
 
     this.buscando.set(true);
     this.busquedaRealizada = false;
-    this.mensajeExito = false;
+    if (!preservarExito) {
+      this.mensajeExito = false;
+    }
     this.solicitudEncontrada = null;
 
     this.http.get<SolicitudVisitaDetalle>(
@@ -219,6 +221,8 @@ export class ConsultarSolicitudComponent {
     if (!this.solicitudEncontrada) return;
 
     const formData = new FormData();
+    formData.append('correo_verificacion', this.solicitudEncontrada.correo || this.correo.trim());
+
     Object.entries(evento.valores).forEach(([key, val]) => {
       if (val !== undefined && val !== null && String(val).trim() !== '') {
         formData.append(key, String(val).trim());
@@ -232,9 +236,14 @@ export class ConsultarSolicitudComponent {
     this.http.put(`/api/solicitudes/${encodeURIComponent(this.solicitudEncontrada.folio)}/correccion`, formData)
       .subscribe({
         next: () => {
+          // Si corrigieron su correo, actualizamos el campo de búsqueda antes de recargar
+          if (evento.valores['correos']) {
+            const primerCorreo = String(evento.valores['correos']).split(',')[0].trim();
+            if (primerCorreo) this.correo = primerCorreo;
+          }
           this.mostrarModalCorreccion = false;
           this.mensajeExito = true;
-          this.buscarSolicitud();
+          this.buscarSolicitud(true);
         },
         error: (err) => {
           console.error('Error al enviar corrección:', err);

@@ -1,6 +1,8 @@
 import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { HeaderComponent } from '../../shared/header/header';
+import { FooterComponent } from '../../shared/footer/footer';
 
 interface CategoryCard {
   titulo: string;
@@ -22,7 +24,7 @@ interface ContactChannel {
 @Component({
   selector: 'app-centro-ayuda',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, HeaderComponent, FooterComponent],
   templateUrl: './centro-ayuda.html',
   styleUrl: './centro-ayuda.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,8 +60,8 @@ export class CentroAyudaComponent {
   readonly canalesContacto = signal<ContactChannel[]>([
     {
       titulo: 'Atención Telefónica',
-      detalle: '+52 (222) 229 5500 Ext. 7030',
-      horario: 'Lunes a Viernes: 8:00 AM - 4:00 PM',
+      detalle: '+52 (222) 229 5500 Ext. 7033',
+      horario: 'Lunes a Viernes: 9:00 AM - 3:00 PM',
       icono: 'fa-solid fa-phone',
       accionText: 'Llamar ahora',
       accionHref: 'tel:+522222295500',
@@ -78,7 +80,7 @@ export class CentroAyudaComponent {
       horario: 'Ciudad Universitaria BUAP, Puebla, Pue.',
       icono: 'fa-solid fa-location-dot',
       accionText: 'Ver Ubicación',
-      accionHref: 'https://maps.google.com',
+      accionHref: 'https://maps.google.com/?q=Jardin+Botanico+Universitario+BUAP',
     },
   ]);
 }

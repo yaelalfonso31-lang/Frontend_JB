@@ -29,6 +29,13 @@
   </div>
   }
 
+  @if (errorMensaje()) {
+  <div class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <span>{{ errorMensaje() }}</span>
+  </div>
+  }
+
   <div class="config-grid">
     <!-- SECCIÓN 1: LÍMITE DE VISITANTES -->
     <section class="config-section">
@@ -228,4 +235,111 @@
     </div>
   </section>
 
+  <!-- SECCIÓN 4: DIRECTORIO DE CORREOS (ÁREAS E INSTRUCTORES) -->
+  <section class="config-section section-full" style="margin-top: 1.5rem;">
+    <div class="section-header">
+      <div class="section-title-group">
+        <span class="section-icon">
+          <i class="bi bi-envelope-at-fill"></i>
+        </span>
+        <div>
+          <h2>Directorio de Correos (Áreas e Instructores)</h2>
+          <p class="section-subtitle">
+            Destinatarios disponibles al enviar solicitudes a Horticultura/Limpieza, oficios a DASU, compras y programas desde los checklists.
+          </p>
+        </div>
+      </div>
+
+      @if (!mostrarFormularioContacto()) {
+      <button type="button" (click)="abrirFormularioContacto()" class="btn-botanico btn-secondary-jb">
+        <i class="bi bi-person-plus-fill"></i>
+        Agregar Contacto
+      </button>
+      }
+    </div>
+
+    @if (mostrarFormularioContacto()) {
+    <div class="form-card-botanico">
+      <div class="form-card-header">
+        <h3>
+          <i class="bi bi-person-lines-fill"></i>
+          {{ contactoEditandoId() ? 'Editar Contacto' : 'Nuevo Contacto en Directorio' }}
+        </h3>
+        <button type="button" class="close-inline" (click)="cerrarFormularioContacto()" title="Cerrar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="contactoForm" class="form-inline-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="form-field">
+          <label for="contactoNombre">Nombre / Área *</label>
+          <input id="contactoNombre" type="text" formControlName="nombre" class="form-input" placeholder="Ej. Dr. Carlos Ruiz" />
+        </div>
+
+        <div class="form-field">
+          <label for="contactoArea">Categoría *</label>
+          <select id="contactoArea" formControlName="area" class="form-input">
+            @for (a of areasDisponibles; track a.valor) {
+              <option [value]="a.valor">{{ a.texto }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="contactoCargo">Cargo / Nota</label>
+          <input id="contactoCargo" type="text" formControlName="cargo" class="form-input" placeholder="Ej. Instructor Botánica" />
+        </div>
+
+        <div class="form-field">
+          <label for="contactoCorreo">Correo electrónico *</label>
+          <input id="contactoCorreo" type="email" formControlName="correo" class="form-input" placeholder="correo@correo.buap.mx" />
+        </div>
+
+        <div class="form-actions" style="grid-column: 1 / -1;">
+          <button type="button" (click)="guardarContacto()" [disabled]="contactoForm.invalid" class="btn-botanico btn-primary-jb">
+            <i class="bi bi-check-circle-fill"></i> Guardar
+          </button>
+          <button type="button" (click)="cerrarFormularioContacto()" class="btn-botanico btn-outline-jb">
+            <i class="bi bi-x-circle"></i> Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+    }
+
+    <div class="dias-festivos-list">
+      <div class="table-responsive">
+        <table class="dias-table">
+          <thead>
+            <tr>
+              <th>Nombre / Área</th>
+              <th>Categoría</th>
+              <th>Correo electrónico</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of contactos(); track c.id) {
+            <tr>
+              <td>
+                <strong>{{ c.nombre }}</strong>
+                @if (c.cargo) { <div><small class="text-muted">{{ c.cargo }}</small></div> }
+              </td>
+              <td><span class="date-badge">{{ etiquetaArea(c.area) }}</span></td>
+              <td>{{ c.correo }}</td>
+              <td class="text-end">
+                <button type="button" (click)="abrirFormularioContacto(c)" class="btn-botanico btn-outline-jb" style="padding: 0.35rem 0.65rem; margin-right: 0.35rem;">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button type="button" (click)="eliminarContacto(c.id)" class="btn-delete-small">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </div>

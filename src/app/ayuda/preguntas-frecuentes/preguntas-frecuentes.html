@@ -1,9 +1,11 @@
+<app-header></app-header>
+
 <div class="faq-container">
 
   <!-- ENCABEZADO DE PÁGINA -->
   <header class="header-section">
     <div class="header-title-group">
-      <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-jardin" priority />
+      <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-jardin" />
       <div>
         <h1>
           <i class="fa-solid fa-circle-question"></i>
@@ -20,46 +22,46 @@
   <div class="controls mb-4">
     <div class="search-box">
       <i class="fa-solid fa-magnifying-glass search-icon"></i>
-      <input 
-        type="text" 
-        class="search-input" 
+      <input
+        type="text"
+        class="search-input"
         placeholder="¿Qué estás buscando? (ej. horarios, talleres, costos)..."
-        [ngModel]="searchTerm()" 
+        [ngModel]="searchTerm()"
         (ngModelChange)="searchTerm.set($event)"
       />
     </div>
 
     <div class="filter-tabs">
-      <button 
-        type="button" 
+      <button
+        type="button"
         [class.active]="selectedCategory() === 'todas'"
         (click)="selectedCategory.set('todas')"
       >
         Todas
       </button>
-      <button 
-        type="button" 
+      <button
+        type="button"
         [class.active]="selectedCategory() === 'visitas'"
         (click)="selectedCategory.set('visitas')"
       >
         Visitas
       </button>
-      <button 
-        type="button" 
+      <button
+        type="button"
         [class.active]="selectedCategory() === 'costos'"
         (click)="selectedCategory.set('costos')"
       >
         Costos
       </button>
-      <button 
-        type="button" 
+      <button
+        type="button"
         [class.active]="selectedCategory() === 'talleres'"
         (click)="selectedCategory.set('talleres')"
       >
         Talleres
       </button>
-      <button 
-        type="button" 
+      <button
+        type="button"
         [class.active]="selectedCategory() === 'instalaciones'"
         (click)="selectedCategory.set('instalaciones')"
       >
@@ -71,13 +73,13 @@
   <!-- LISTADO ACCORDION DE PREGUNTAS -->
   <div class="faq-list">
     @for (faq of faqsFiltradas(); track faq.id) {
-      <div 
-        class="faq-item" 
+      <div
+        class="faq-item"
         [class.is-open]="openedFaqId() === faq.id"
       >
-        <button 
-          type="button" 
-          class="faq-header" 
+        <button
+          type="button"
+          class="faq-header"
           (click)="toggleFaq(faq.id)"
           [attr.aria-expanded]="openedFaqId() === faq.id"
         >
@@ -117,3 +119,5 @@
   </div>
 
 </div>
+
+<app-footer></app-footer>

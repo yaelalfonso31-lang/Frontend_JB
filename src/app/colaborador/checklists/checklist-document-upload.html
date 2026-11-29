@@ -2,15 +2,27 @@
   <div class="upload-heading">
     <strong>
       <i class="bi bi-paperclip" aria-hidden="true"></i>
-      Evidencia del procedimiento
+      Evidencia y envío de documento
     </strong>
-    <span class="optional-badge">
-      <i class="bi bi-info-circle" aria-hidden="true"></i> Opcional
-    </span>
+    <div class="upload-heading-actions">
+      <span class="optional-badge">
+        <i class="bi bi-info-circle" aria-hidden="true"></i> PDF / JPG / PNG
+      </span>
+      <button
+        type="button"
+        class="btn-send-mail"
+        [disabled]="disabled()"
+        (click)="abrirModalCorreo()"
+        title="Enviar correo con los archivos adjuntos de este paso"
+      >
+        <i class="bi bi-send-fill" aria-hidden="true"></i>
+        Enviar por correo
+      </button>
+    </div>
   </div>
 
   <p class="upload-help">
-    Adjunta el documento firmado, sellado o autorizado (<strong>PDF, JPG o PNG</strong>; máximo 10 MB por archivo).
+    Adjunta el documento firmado, sellado o autorizado (<strong>PDF, JPG o PNG</strong>; máximo 10 MB por archivo) y envíalo al área correspondiente.
   </p>
 
   <label class="upload-control">
@@ -48,6 +60,17 @@
   </ul>
   }
 
+  @if (historialPaso().length > 0) {
+  <div class="mail-history-badge">
+    <i class="bi bi-envelope-check-fill" aria-hidden="true"></i>
+    <span>
+      Último envío a <strong>{{ historialPaso()[0].destinatarios }}</strong>
+      ({{ historialPaso()[0].fecha_envio }})
+      @if (historialPaso()[0].adjuntos) { · Adjunto: {{ historialPaso()[0].adjuntos }} }
+    </span>
+  </div>
+  }
+
   @if (message()) {
   <p class="upload-message" role="status">
     <i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ message() }}
@@ -59,3 +82,94 @@
   </p>
   }
 </div>
+
+@if (mostrarModalCorreo()) {
+<div class="mail-modal-backdrop" (click)="cerrarModalCorreo()">
+  <div class="mail-modal-card" (click)="$event.stopPropagation()">
+    <div class="mail-modal-header">
+      <div>
+        <small>Folio: {{ folio() || 'Sin asignar' }}</small>
+        <h4><i class="bi bi-envelope-arrow-up-fill me-2"></i>Enviar documento por correo</h4>
+      </div>
+      <button type="button" class="mail-close-btn" (click)="cerrarModalCorreo()" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="mail-modal-body">
+      <div class="mail-field">
+        <label>Destinatarios del directorio institucional:</label>
+        <div class="mail-contacts-grid">
+          @for (contacto of contactosDirectorio(); track contacto.id) {
+          <label class="mail-contact-chip" [class.checked]="destinatariosSeleccionados().includes(contacto.correo)">
+            <input
+              type="checkbox"
+              [checked]="destinatariosSeleccionados().includes(contacto.correo)"
+              (change)="toggleDestinatario(contacto.correo, $any($event.target).checked)"
+            />
+            <div>
+              <strong>{{ contacto.nombre }}</strong>
+              <small>{{ etiquetaArea(contacto.area) }} · {{ contacto.correo }}</small>
+            </div>
+          </label>
+          }
+        </div>
+      </div>
+
+      <div class="mail-field">
+        <label for="correoExtra">Correo(s) adicional(es) (ej. profesor de la escuela, separados por coma):</label>
+        <input
+          id="correoExtra"
+          type="text"
+          placeholder="correo1@ejemplo.com, correo2@correo.buap.mx"
+          [ngModel]="correoExtra()"
+          (ngModelChange)="correoExtra.set($event)"
+        />
+      </div>
+
+      <div class="mail-field">
+        <label for="asuntoCorreo">Asunto:</label>
+        <input
+          id="asuntoCorreo"
+          type="text"
+          [ngModel]="asuntoCorreo()"
+          (ngModelChange)="asuntoCorreo.set($event)"
+        />
+      </div>
+
+      <div class="mail-field">
+        <label for="mensajeCorreo">Mensaje:</label>
+        <textarea
+          id="mensajeCorreo"
+          rows="4"
+          [ngModel]="mensajeCorreo()"
+          (ngModelChange)="mensajeCorreo.set($event)"
+        ></textarea>
+      </div>
+
+      <div class="mail-attachments-summary">
+        <i class="bi bi-paperclip"></i>
+        @if (documents().length > 0) {
+          <span>Se adjuntarán <strong>{{ documents().length }}</strong> archivo(s) subidos en este paso.</span>
+        } @else {
+          <span>No hay archivos adjuntos en este paso (se enviará solo el mensaje).</span>
+        }
+      </div>
+
+      @if (errorCorreo()) {
+      <p class="upload-error" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i> {{ errorCorreo() }}
+      </p>
+      }
+    </div>
+
+    <div class="mail-modal-footer">
+      <button type="button" class="btn-mail-cancel" (click)="cerrarModalCorreo()">Cancelar</button>
+      <button type="button" class="btn-send-mail" [disabled]="enviandoCorreo()" (click)="enviarPorCorreo()">
+        <i class="bi bi-send-fill"></i>
+        {{ enviandoCorreo() ? 'Enviando...' : 'Confirmar y Enviar' }}
+      </button>
+    </div>
+  </div>
+</div>
+}

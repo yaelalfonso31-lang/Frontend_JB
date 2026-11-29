@@ -9,7 +9,14 @@ interface DiaFestivo {
   nombre: string;
 }
 
-const STORAGE_CONFIG_KEY = 'jbuap_config_mock';
+interface ContactoDirectorio {
+  id: number;
+  nombre: string;
+  area: string;
+  cargo: string;
+  correo: string;
+  activo: boolean;
+}
 
 @Component({
   selector: 'app-configuracion-sistema',
@@ -26,8 +33,23 @@ export class ConfiguracionSistemaComponent implements OnInit {
   readonly fechaActual = new Date();
   limiteVisitantes = signal(100);
   diasFestivos = signal<DiaFestivo[]>([]);
+  contactos = signal<ContactoDirectorio[]>([]);
   mostrarFormularioDia = signal(false);
+  mostrarFormularioContacto = signal(false);
+  contactoEditandoId = signal<number | null>(null);
   mensajeGuardado = signal('');
+  errorMensaje = signal('');
+
+  readonly areasDisponibles = [
+    { valor: 'horticultura_limpieza', texto: 'Horticultura / Limpieza' },
+    { valor: 'marketing', texto: 'Relaciones Públicas y Marketing' },
+    { valor: 'contabilidad', texto: 'Área Contable / Pagos' },
+    { valor: 'dasu', texto: 'DASU (Seguridad Universitaria)' },
+    { valor: 'compras', texto: 'Compras / Materiales' },
+    { valor: 'administrativa', texto: 'Secretaría Administrativa' },
+    { valor: 'instructor', texto: 'Instructor / Profesor' },
+    { valor: 'otro', texto: 'Otro' }
+  ];
 
   configForm = this.fb.nonNullable.group({
     limiteVisitantes: [100, [Validators.required, Validators.min(1)]]
@@ -38,8 +60,16 @@ export class ConfiguracionSistemaComponent implements OnInit {
     nombre: ['', Validators.required]
   });
 
+  contactoForm = this.fb.nonNullable.group({
+    nombre: ['', Validators.required],
+    area: ['instructor', Validators.required],
+    cargo: [''],
+    correo: ['', [Validators.required, Validators.email]]
+  });
+
   ngOnInit(): void {
     this.cargarConfiguracion();
+    this.cargarDirectorio();
   }
 
   cargarConfiguracion(): void {
@@ -51,40 +81,33 @@ export class ConfiguracionSistemaComponent implements OnInit {
           this.diasFestivos.set(data.diasFestivos || []);
         },
         error: () => {
-          // Respaldo local cuando el backend está apagado
-          const local = localStorage.getItem(STORAGE_CONFIG_KEY);
-          if (local) {
-            const parsed = JSON.parse(local);
-            this.limiteVisitantes.set(parsed.limiteVisitantes || 100);
-            this.configForm.patchValue({ limiteVisitantes: parsed.limiteVisitantes || 100 });
-            this.diasFestivos.set(parsed.diasFestivos || []);
-          } else {
-            this.diasFestivos.set([
-              { id: 1, fecha: '2026-11-16', nombre: 'Aniversario de la Revolución Mexicana (Puente)' },
-              { id: 2, fecha: '2026-12-25', nombre: 'Suspensión de labores - Navidad' }
-            ]);
-          }
+          this.errorMensaje.set('No se pudo cargar la configuración desde el servidor.');
         }
       });
   }
 
+  cargarDirectorio(): void {
+    this.http.get<ContactoDirectorio[]>('/api/directorio').subscribe({
+      next: (data) => this.contactos.set(data),
+      error: () => this.errorMensaje.set('No se pudo cargar el directorio de correos.')
+    });
+  }
+
   guardarConfiguracion(): void {
-    if (this.configForm.valid) {
-      const valor = this.configForm.get('limiteVisitantes')?.value;
-      if (valor !== undefined && typeof valor === 'number') {
-        this.http.put('/api/configuracion', { limiteVisitantes: valor }).subscribe({
-          next: () => {
-            this.limiteVisitantes.set(valor);
-            this.mostrarToast('Límite de visitantes actualizado correctamente.');
-          },
-          error: () => {
-            this.limiteVisitantes.set(valor);
-            this.guardarRespaldoLocal();
-            this.mostrarToast('Configuración guardada localmente (modo sin conexión).');
-          }
-        });
+    if (this.configForm.invalid) return;
+    const valor = this.configForm.get('limiteVisitantes')?.value;
+    if (valor === undefined || typeof valor !== 'number') return;
+
+    this.errorMensaje.set('');
+    this.http.put('/api/configuracion', { limiteVisitantes: valor }).subscribe({
+      next: () => {
+        this.limiteVisitantes.set(valor);
+        this.mostrarToast('Límite de visitantes actualizado correctamente.');
+      },
+      error: (err) => {
+        this.errorMensaje.set(err?.error?.detail || 'No se pudo actualizar la configuración.');
       }
-    }
+    });
   }
 
   abrirFormularioDia(): void {
@@ -97,31 +120,23 @@ export class ConfiguracionSistemaComponent implements OnInit {
   }
 
   agregarDiaFestivo(): void {
-    if (this.diaFestivoForm.valid) {
-      const payload = {
-        fecha: this.diaFestivoForm.get('fecha')?.value || '',
-        nombre: this.diaFestivoForm.get('nombre')?.value.trim() || ''
-      };
+    if (this.diaFestivoForm.invalid) return;
+    const payload = {
+      fecha: this.diaFestivoForm.get('fecha')?.value || '',
+      nombre: this.diaFestivoForm.get('nombre')?.value.trim() || ''
+    };
 
-      this.http.post<DiaFestivo>('/api/configuracion/dias-festivos', payload).subscribe({
-        next: () => {
-          this.cargarConfiguracion();
-          this.cerrarFormularioDia();
-          this.mostrarToast('Fecha bloqueada agregada exitosamente.');
-        },
-        error: () => {
-          const nuevoDia: DiaFestivo = {
-            id: Date.now(),
-            fecha: payload.fecha,
-            nombre: payload.nombre
-          };
-          this.diasFestivos.update(dias => [...dias, nuevoDia].sort((a, b) => a.fecha.localeCompare(b.fecha)));
-          this.guardarRespaldoLocal();
-          this.cerrarFormularioDia();
-          this.mostrarToast('Fecha bloqueada registrada localmente.');
-        }
-      });
-    }
+    this.errorMensaje.set('');
+    this.http.post<DiaFestivo>('/api/configuracion/dias-festivos', payload).subscribe({
+      next: () => {
+        this.cargarConfiguracion();
+        this.cerrarFormularioDia();
+        this.mostrarToast('Fecha bloqueada agregada exitosamente.');
+      },
+      error: (err) => {
+        this.errorMensaje.set(err?.error?.detail || 'No se pudo agregar el día festivo.');
+      }
+    });
   }
 
   eliminarDiaFestivo(id: number): void {
@@ -130,22 +145,68 @@ export class ConfiguracionSistemaComponent implements OnInit {
         this.diasFestivos.update(dias => dias.filter(d => d.id !== id));
         this.mostrarToast('Fecha desbloqueada correctamente.');
       },
-      error: () => {
-        this.diasFestivos.update(dias => dias.filter(d => d.id !== id));
-        this.guardarRespaldoLocal();
-        this.mostrarToast('Fecha eliminada localmente.');
-      }
+      error: () => this.errorMensaje.set('No se pudo eliminar la fecha bloqueada.')
     });
   }
 
-  private guardarRespaldoLocal(): void {
-    localStorage.setItem(
-      STORAGE_CONFIG_KEY,
-      JSON.stringify({
-        limiteVisitantes: this.limiteVisitantes(),
-        diasFestivos: this.diasFestivos()
-      })
-    );
+  abrirFormularioContacto(contacto?: ContactoDirectorio): void {
+    if (contacto) {
+      this.contactoEditandoId.set(contacto.id);
+      this.contactoForm.patchValue({
+        nombre: contacto.nombre,
+        area: contacto.area,
+        cargo: contacto.cargo,
+        correo: contacto.correo
+      });
+    } else {
+      this.contactoEditandoId.set(null);
+      this.contactoForm.reset({ nombre: '', area: 'instructor', cargo: '', correo: '' });
+    }
+    this.mostrarFormularioContacto.set(true);
+  }
+
+  cerrarFormularioContacto(): void {
+    this.mostrarFormularioContacto.set(false);
+    this.contactoEditandoId.set(null);
+    this.contactoForm.reset({ nombre: '', area: 'instructor', cargo: '', correo: '' });
+  }
+
+  guardarContacto(): void {
+    if (this.contactoForm.invalid) {
+      this.contactoForm.markAllAsTouched();
+      return;
+    }
+
+    const payload = { ...this.contactoForm.getRawValue(), activo: true };
+    const id = this.contactoEditandoId();
+    const peticion = id
+      ? this.http.put(`/api/directorio/${id}`, payload)
+      : this.http.post('/api/directorio', payload);
+
+    this.errorMensaje.set('');
+    peticion.subscribe({
+      next: () => {
+        this.cargarDirectorio();
+        this.cerrarFormularioContacto();
+        this.mostrarToast(id ? 'Contacto actualizado correctamente.' : 'Contacto agregado al directorio.');
+      },
+      error: (err) => this.errorMensaje.set(err?.error?.detail || 'No se pudo guardar el contacto.')
+    });
+  }
+
+  eliminarContacto(id: number): void {
+    if (!confirm('¿Eliminar este contacto del directorio?')) return;
+    this.http.delete(`/api/directorio/${id}`).subscribe({
+      next: () => {
+        this.contactos.update(lista => lista.filter(c => c.id !== id));
+        this.mostrarToast('Contacto eliminado del directorio.');
+      },
+      error: () => this.errorMensaje.set('No se pudo eliminar el contacto.')
+    });
+  }
+
+  etiquetaArea(area: string): string {
+    return this.areasDisponibles.find(a => a.valor === area)?.texto || area;
   }
 
   private mostrarToast(mensaje: string): void {

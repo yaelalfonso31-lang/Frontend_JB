@@ -241,6 +241,17 @@ export class MonitorSolicitudes implements OnInit {
               : sol
           )
         );
+
+        if (solicitud.folio) {
+          this.checklistRegistry.registerSubmittedRequest({
+            folio: solicitud.folio,
+            school: solicitud.solicitante || solicitud.escuela,
+            date: solicitud.fechaVisita,
+            services: this.servicesFor(solicitud),
+            status: nuevoEstado
+          });
+        }
+
         this.cerrarDetalle();
       },
       error: (err) => {

@@ -34,7 +34,6 @@ interface FotoGaleria {
 export class InicioComponent {
   private router = inject(Router);
 
-  // Puedes colocar tus futuras fotos en public/assets/ y actualizar la ruta en 'imagen'
   readonly servicios: ServicioDestacado[] = [
     {
       titulo: 'Visita Guiada',
@@ -43,7 +42,7 @@ export class InicioComponent {
       icono: 'bi-compass-fill',
       etiqueta: 'Todos los niveles',
       imagen: '/assets/foto2.jpg',
-      fallback: '/assets/foto2.jpg'
+      fallback: '/assets/fondoJB.jpg'
     },
     {
       titulo: 'Visita Temática',
@@ -52,7 +51,7 @@ export class InicioComponent {
       icono: 'bi-flower1',
       etiqueta: 'Secundaria a Licenciatura',
       imagen: '/assets/detective4.jpg',
-      fallback: '/assets/detective4.jpg'
+      fallback: '/assets/fondoJB.jpg'
     },
     {
       titulo: 'Talleres Educativos',
@@ -61,18 +60,17 @@ export class InicioComponent {
       icono: 'bi-mortarboard-fill',
       etiqueta: 'Práctico e interactivo',
       imagen: '/assets/plantasmedicinales.jpg',
-      fallback: '/assets/plantasmedicinales.jpg'
+      fallback: '/assets/fondoJB.jpg'
     }
   ];
 
-  // Galería preparada para las fotos que agregues a tu carpeta de assets
   readonly galeria: FotoGaleria[] = [
     {
       titulo: 'Colecciones Botánicas al Aire Libre',
       categoria: 'Biodiversidad',
       icono: 'bi-tree-fill',
       imagen: '/assets/foto19.jpg',
-      fallback: '/assets/foto19.jpg',
+      fallback: '/assets/fondoJB.jpg',
       destacada: true
     },
     {
@@ -80,14 +78,14 @@ export class InicioComponent {
       categoria: 'Zonas Áridas',
       icono: 'bi-brightness-high-fill',
       imagen: '/assets/fondoJB2.jpg',
-      fallback: '/assets/fondoJB2.jpg'
+      fallback: '/assets/fondoJB.jpg'
     },
     {
       titulo: 'Lago y Humedal Universitario',
       categoria: 'Ecosistemas Acuáticos',
       icono: 'bi-water',
       imagen: '/assets/foto8.jpg',
-      fallback: '/assets/foto8.jpg'
+      fallback: '/assets/fondoJB.jpg'
     },
     {
       titulo: 'Aulas y Espacios para Talleres',
@@ -98,7 +96,6 @@ export class InicioComponent {
     }
   ];
 
-  // Si la foto nueva aún no existe en /assets/, carga automáticamente la imagen de respaldo
   onImageError(event: Event, fallbackUrl: string): void {
     const imgElement = event.target as HTMLImageElement;
     if (imgElement && imgElement.src !== location.origin + fallbackUrl) {
