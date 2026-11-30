@@ -1,6 +1,6 @@
 ﻿
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\encuestas\encuesta-satisfaccion\encuesta-satisfaccion.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\encuestas\encuesta-satisfaccion\encuesta-satisfaccion.html ==========
 
 <div class="registration-wrapper">
   <div class="form-container shadow-sm">
@@ -21,597 +21,610 @@
 
     <!-- CONTENIDO DEL FORMULARIO -->
     <div class="form-content">
-      <form [formGroup]="encuestaForm" (ngSubmit)="enviarEncuesta()">
+      @if (!encuestaEnviada()) {
+        <form [formGroup]="encuestaForm" (ngSubmit)="enviarEncuesta()">
 
-        <!-- SELECCIÓN DE TIPO DE SERVICIO -->
-        <section class="section-card mb-4">
-          <h2 class="section-title">
-            <i class="fa-solid fa-list-check me-2"></i>
-            Tipo de Servicio Educativo
-          </h2>
+          <!-- SELECCIÓN DE TIPO DE SERVICIO -->
+          <section class="section-card mb-4">
+            <h2 class="section-title">
+              <i class="fa-solid fa-list-check me-2"></i>
+              Tipo de Servicio Educativo
+            </h2>
 
-          <div class="p-3 rounded style-selector-box mb-3">
-            <label for="tipoServicio" class="form-label font-medium mb-2">
-              Seleccione el Servicio Educativo Evaluado <span class="req">*</span>
-            </label>
-            <div class="input-group">
-              <span class="input-group-text"><i class="fa-solid fa-graduation-cap"></i></span>
-              <select id="tipoServicio" class="form-select fw-bold" formControlName="tipoServicio">
-                <option value="visita_guiada">Visita Guiada</option>
-                <option value="taller">Taller</option>
-                <option value="combinado">Visita Guiada + Taller</option>
-              </select>
-            </div>
-          </div>
-
-          @if (tipoServicioSeleccionado === 'taller' || tipoServicioSeleccionado === 'combinado') {
-            <div class="mb-3">
-              <label for="nombreTaller" class="form-label">Nombre del Taller Recibido <span class="req">*</span></label>
+            <div class="p-3 rounded style-selector-box mb-3">
+              <label for="tipoServicio" class="form-label font-medium mb-2">
+                Seleccione el Servicio Educativo Evaluado <span class="req">*</span>
+              </label>
               <div class="input-group">
-                <span class="input-group-text"><i class="fa-solid fa-chalkboard-user"></i></span>
-                <input id="nombreTaller" type="text" class="form-control" placeholder="Escriba el nombre del taller" formControlName="nombreTaller">
+                <span class="input-group-text"><i class="fa-solid fa-graduation-cap"></i></span>
+                <select id="tipoServicio" class="form-select fw-bold" formControlName="tipoServicio">
+                  <option value="visita_guiada">Visita Guiada</option>
+                  <option value="taller">Taller</option>
+                  <option value="combinado">Visita Guiada + Taller</option>
+                </select>
               </div>
             </div>
-          }
-        </section>
 
-        <!-- SECCIÓN 1: PREGUNTAS GENERALES -->
-        <section class="section-card mb-4">
-          <h2 class="section-title">
-            <i class="fa-solid fa-circle-question me-2"></i>
-            Información General
-          </h2>
-
-          <div class="mb-4">
-            <label class="form-label d-block">1. ¿Conocía el Jardín Botánico Universitario?</label>
-            <div class="d-flex gap-4 mt-2">
-              <div class="form-check">
-                <input class="form-check-input" type="radio" id="conociaSi" value="SI" formControlName="conociaJardin">
-                <label class="form-check-label" for="conociaSi">Sí</label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" id="conociaNo" value="NO" formControlName="conociaJardin">
-                <label class="form-check-label" for="conociaNo">No</label>
-              </div>
-            </div>
-          </div>
-
-          <div class="mb-4">
-            <label class="form-label d-block">2. ¿Le gustó su visita/actividad en el jardín?</label>
-            <div class="d-flex gap-4 mt-2">
-              <div class="form-check">
-                <input class="form-check-input" type="radio" id="gustoSi" value="SI" formControlName="gustoVisita">
-                <label class="form-check-label" for="gustoSi">Sí</label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" id="gustoNo" value="NO" formControlName="gustoVisita">
-                <label class="form-check-label" for="gustoNo">No</label>
-              </div>
-            </div>
-            @if (encuestaForm.value.gustoVisita === 'NO') {
-              <div class="mt-2">
-                <input type="text" class="form-control" placeholder="¿Por qué?" formControlName="porqueNoGusto">
+            @if (tipoServicioSeleccionado === 'taller' || tipoServicioSeleccionado === 'combinado') {
+              <div class="mb-3">
+                <label for="nombreTaller" class="form-label">Nombre del Taller Recibido <span class="req">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fa-solid fa-chalkboard-user"></i></span>
+                  <input id="nombreTaller" type="text" class="form-control" placeholder="Escriba el nombre del taller" formControlName="nombreTaller">
+                </div>
               </div>
             }
-          </div>
+          </section>
 
-          <div class="mb-3">
-            <label for="contactos" class="form-label">3. ¿Cómo nos contactó?</label>
-            <div class="input-group">
-              <span class="input-group-text"><i class="fa-solid fa-bullhorn"></i></span>
-              <input id="contactos" type="text" class="form-control" placeholder="Ej. Redes sociales, recomendación, sitio web..." formControlName="comoContacto">
-            </div>
-          </div>
-        </section>
+          <!-- SECCIÓN 1: PREGUNTAS GENERALES -->
+          <section class="section-card mb-4">
+            <h2 class="section-title">
+              <i class="fa-solid fa-circle-question me-2"></i>
+              Información General
+            </h2>
 
-        <!-- SECCIÓN 2: CALIFICACIÓN DEL SERVICIO -->
-        <section class="section-card mb-4">
-          <h2 class="section-title">
-            <i class="fa-solid fa-star me-2"></i>
-            Calificación del Servicio
-          </h2>
-
-          <!-- LEYENDA EXPLICATIVA DE LAS CARITAS -->
-          <div class="leyenda-escala mb-4">
-            <span class="leyenda-titulo">
-              <i class="fa-solid fa-circle-info me-2"></i>Escala de evaluación:
-            </span>
-            <div class="leyenda-items">
-              <div class="leyenda-item">
-                <img src="/assets/caritas/mala.png" alt="Malo" class="leyenda-img">
-                <span>1 = Malo</span>
-              </div>
-              <div class="leyenda-item">
-                <img src="/assets/caritas/regular.png" alt="Regular" class="leyenda-img">
-                <span>2 = Regular</span>
-              </div>
-              <div class="leyenda-item">
-                <img src="/assets/caritas/buena.png" alt="Bueno" class="leyenda-img">
-                <span>3 = Bueno</span>
+            <div class="mb-4">
+              <label class="form-label d-block">1. ¿Conocía el Jardín Botánico Universitario?</label>
+              <div class="d-flex gap-4 mt-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="conociaSi" value="SI" formControlName="conociaJardin">
+                  <label class="form-check-label" for="conociaSi">Sí</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="conociaNo" value="NO" formControlName="conociaJardin">
+                  <label class="form-check-label" for="conociaNo">No</label>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- P4: Atención recibida -->
-          <div class="mb-4">
-            <label class="form-label d-block mb-2">4. ¿La forma en que se le atendió fue?</label>
-            <div class="escala-caritas-compacta">
-              @for (opcion of opcionesAtencion; track opcion.valor) {
-                <label class="carita-solo">
-                  <input type="radio" [value]="opcion.valor" formControlName="atencionRecibida" class="radio-oculto">
-                  <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                </label>
-              }
-            </div>
-          </div>
-
-          <!-- P5: EVALUACIÓN DEL CONTENIDO -->
-          <div class="mb-4">
-            <label class="form-label font-medium d-block mb-3">5. Evaluación del Contenido</label>
-
-            <!-- Subcriterio A -->
-            <div class="subcriterio-block mb-3">
-              <label class="form-label small">a) La calidad de la información contenida durante el recorrido fue:</label>
-              @if (tipoServicioSeleccionado === 'visita_guiada') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="calidadInformacionVisita" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
+            <div class="mb-4">
+              <label class="form-label d-block">2. ¿Le gustó su visita/actividad en el jardín?</label>
+              <div class="d-flex gap-4 mt-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="gustoSi" value="SI" formControlName="gustoVisita">
+                  <label class="form-check-label" for="gustoSi">Sí</label>
                 </div>
-              } @else if (tipoServicioSeleccionado === 'taller') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="calidadInformacionTaller" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="gustoNo" value="NO" formControlName="gustoVisita">
+                  <label class="form-check-label" for="gustoNo">No</label>
                 </div>
-              } @else {
-                <div class="row g-3">
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Visita Guiada:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="calidadInformacionVisita" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Taller:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="calidadInformacionTaller" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-
-            <!-- Subcriterio B -->
-            <div class="subcriterio-block mb-3">
-              <label class="form-label small">b) La información obtenida cumplió con su objetivo:</label>
-              @if (tipoServicioSeleccionado === 'visita_guiada') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="cumplioObjetivoVisita" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else if (tipoServicioSeleccionado === 'taller') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="cumplioObjetivoTaller" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else {
-                <div class="row g-3">
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Visita Guiada:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="cumplioObjetivoVisita" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Taller:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="cumplioObjetivoTaller" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-
-            <!-- Subcriterio C -->
-            <div class="subcriterio-block mb-3">
-              <label class="form-label small">c) Los materiales educativos utilizados para su servicio fueron los adecuados:</label>
-              @if (tipoServicioSeleccionado === 'visita_guiada') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="materialesAdecuadosVisita" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else if (tipoServicioSeleccionado === 'taller') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="materialesAdecuadosTaller" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else {
-                <div class="row g-3">
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Visita Guiada:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="materialesAdecuadosVisita" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Taller:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="materialesAdecuadosTaller" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-
-            <!-- Subcriterio D -->
-            <div class="subcriterio-block mb-3">
-              <label class="form-label small">d) Las instalaciones utilizadas fueron las adecuadas para su servicio:</label>
-              @if (tipoServicioSeleccionado === 'visita_guiada') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="instalacionesAdecuadasVisita" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else if (tipoServicioSeleccionado === 'taller') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="instalacionesAdecuadasTaller" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else {
-                <div class="row g-3">
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Visita Guiada:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="instalacionesAdecuadasVisita" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Taller:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="instalacionesAdecuadasTaller" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-
-          <!-- P6: EVALUACIÓN DEL INSTRUCTOR -->
-          <div class="form-label font-medium d-block mb-3">
-            @if (tipoServicioSeleccionado === 'visita_guiada') { 6. Instructor de la Visita Guiada }
-            @if (tipoServicioSeleccionado === 'taller') { 6. Instructor del Taller }
-            @if (tipoServicioSeleccionado === 'combinado') { 6. Instructores (Visita Guiada / Taller) }
-          </div>
-
-          <div class="mb-4">
-            <div class="subcriterio-block mb-3">
-              <label class="form-label small">a) La explicación del instructor fue clara:</label>
-              @if (tipoServicioSeleccionado === 'visita_guiada') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="explicacionClaraVisita" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else if (tipoServicioSeleccionado === 'taller') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="explicacionClaraTaller" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else {
-                <div class="row g-3">
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Visita:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="explicacionClaraVisita" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Taller:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="explicacionClaraTaller" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-
-            <div class="subcriterio-block mb-3">
-              <label class="form-label small">b) Resolvió sus dudas:</label>
-              @if (tipoServicioSeleccionado === 'visita_guiada') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="resolvioDudasVisita" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else if (tipoServicioSeleccionado === 'taller') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="resolvioDudasTaller" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else {
-                <div class="row g-3">
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Visita:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="resolvioDudasVisita" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Taller:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="resolvioDudasTaller" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-
-            <div class="subcriterio-block mb-3">
-              <label class="form-label small">c) Captó la atención del grupo:</label>
-              @if (tipoServicioSeleccionado === 'visita_guiada') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="captoAtencionVisita" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else if (tipoServicioSeleccionado === 'taller') {
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="captoAtencionTaller" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              } @else {
-                <div class="row g-3">
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Visita:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="captoAtencionVisita" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                  <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Taller:</span>
-                    <div class="escala-caritas-compacta">
-                      @for (opcion of opcionesAtencion; track opcion.valor) {
-                        <label class="carita-solo">
-                          <input type="radio" [value]="opcion.valor" formControlName="captoAtencionTaller" class="radio-oculto">
-                          <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                        </label>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-
-          <!-- P7: Calificación General -->
-          <div class="mb-4">
-            <label class="form-label font-medium d-block mb-2">7. Calificación general otorgada:</label>
-            <div class="escala-caritas-compacta">
-              @for (opcion of opcionesAtencion; track opcion.valor) {
-                <label class="carita-solo">
-                  <input type="radio" [value]="opcion.valor" formControlName="calificacionGeneral" class="radio-oculto">
-                  <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                </label>
-              }
-            </div>
-          </div>
-
-          <!-- P8: Expectativas -->
-          <div class="mb-4">
-            <label class="form-label d-block">8. ¿Se cumplieron sus expectativas?</label>
-            <div class="d-flex gap-4 mt-2">
-              <div class="form-check">
-                <input class="form-check-input" type="radio" id="expSi" value="SI" formControlName="cumplioExpectativas">
-                <label class="form-check-label" for="expSi">Sí</label>
               </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" id="expNo" value="NO" formControlName="cumplioExpectativas">
-                <label class="form-check-label" for="expNo">No</label>
-              </div>
+              @if (encuestaForm.value.gustoVisita){
+                <div class="mt-2">
+                  <input type="text" class="form-control" placeholder="¿Por qué?" formControlName="porqueNoGusto">
+                </div>
+              }
             </div>
-            @if (encuestaForm.value.cumplioExpectativas === 'NO') {
-              <div class="mt-2">
-                <input type="text" class="form-control" placeholder="¿Por qué?" formControlName="porqueNoExpectativas">
-              </div>
-            }
-          </div>
-
-          <!-- P9: Instalaciones -->
-          <div class="mb-4">
-            <label class="form-label font-medium d-block mb-2">9. Instalaciones del Jardín Botánico</label>
 
             <div class="mb-3">
-              <label class="form-label d-block small mb-2">Sanitarios:</label>
+              <label for="contactos" class="form-label">3. ¿Cómo nos contactó?</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa-solid fa-bullhorn"></i></span>
+                <input id="contactos" type="text" class="form-control" placeholder="Ej. Redes sociales, recomendación, sitio web..." formControlName="comoContacto">
+              </div>
+            </div>
+          </section>
+
+          <!-- SECCIÓN 2: CALIFICACIÓN DEL SERVICIO -->
+          <section class="section-card mb-4">
+            <h2 class="section-title">
+              <i class="fa-solid fa-star me-2"></i>
+              Calificación del Servicio
+            </h2>
+
+            <!-- LEYENDA EXPLICATIVA DE LAS CARITAS -->
+            <div class="leyenda-escala mb-4">
+              <span class="leyenda-titulo">
+                <i class="fa-solid fa-circle-info me-2"></i>Escala de evaluación:
+              </span>
+              <div class="leyenda-items">
+                <div class="leyenda-item">
+                  <img src="/assets/caritas/mala.png" alt="Malo" class="leyenda-img">
+                  <span>1 = Malo</span>
+                </div>
+                <div class="leyenda-item">
+                  <img src="/assets/caritas/regular.png" alt="Regular" class="leyenda-img">
+                  <span>2 = Regular</span>
+                </div>
+                <div class="leyenda-item">
+                  <img src="/assets/caritas/buena.png" alt="Bueno" class="leyenda-img">
+                  <span>3 = Bueno</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- P4: Atención recibida -->
+            <div class="mb-4">
+              <label class="form-label d-block mb-2">4. ¿La forma en que se le atendió fue?</label>
               <div class="escala-caritas-compacta">
                 @for (opcion of opcionesAtencion; track opcion.valor) {
                   <label class="carita-solo">
-                    <input type="radio" [value]="opcion.valor" formControlName="estadoSanitarios" class="radio-oculto">
+                    <input type="radio" [value]="opcion.valor" formControlName="atencionRecibida" class="radio-oculto">
                     <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
                   </label>
                 }
               </div>
             </div>
 
-            @if (tipoServicioSeleccionado === 'taller' || tipoServicioSeleccionado === 'combinado') {
-              <div class="mb-3">
-                <label class="form-label d-block small mb-2">Salones:</label>
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="estadoSalones" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
-              </div>
-            }
+            <!-- P5: EVALUACIÓN DEL CONTENIDO -->
+            <div class="mb-4">
+              <label class="form-label font-medium d-block mb-3">5. Evaluación del Contenido</label>
 
-            @if (tipoServicioSeleccionado === 'visita_guiada' || tipoServicioSeleccionado === 'combinado') {
-              <div class="mb-3">
-                <label class="form-label d-block small mb-2">Exteriores:</label>
-                <div class="escala-caritas-compacta">
-                  @for (opcion of opcionesAtencion; track opcion.valor) {
-                    <label class="carita-solo">
-                      <input type="radio" [value]="opcion.valor" formControlName="estadoExteriores" class="radio-oculto">
-                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
-                    </label>
-                  }
-                </div>
+              <!-- Subcriterio A -->
+              <div class="subcriterio-block mb-3">
+                <label class="form-label small">a) La calidad de la información contenida durante el recorrido fue:</label>
+                @if (tipoServicioSeleccionado === 'visita_guiada') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="calidadInformacionVisita" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else if (tipoServicioSeleccionado === 'taller') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="calidadInformacionTaller" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else {
+                  <div class="row g-3">
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Visita Guiada:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="calidadInformacionVisita" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Taller:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="calidadInformacionTaller" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
               </div>
-            }
-          </div>
-        </section>
 
-        <!-- SECCIÓN 3: OBSERVACIONES FINAL -->
-        <section class="section-card mb-4">
-          <h2 class="section-title">
-            <i class="fa-solid fa-comment-dots me-2"></i>
-            Comentarios Finales
-          </h2>
-
-          <div class="mb-4">
-            <label class="form-label d-block">10. ¿Durante su servicio el instructor le pidió algún tipo de propina?</label>
-            <div class="d-flex gap-4 mt-2">
-              <div class="form-check">
-                <input class="form-check-input" type="radio" id="propinaSi" value="SI" formControlName="pidioPropina">
-                <label class="form-check-label" for="propinaSi">Sí</label>
+              <!-- Subcriterio B -->
+              <div class="subcriterio-block mb-3">
+                <label class="form-label small">b) La información obtenida cumplió con su objetivo:</label>
+                @if (tipoServicioSeleccionado === 'visita_guiada') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="cumplioObjetivoVisita" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else if (tipoServicioSeleccionado === 'taller') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="cumplioObjetivoTaller" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else {
+                  <div class="row g-3">
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Visita Guiada:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="cumplioObjetivoVisita" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Taller:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="cumplioObjetivoTaller" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
               </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" id="propinaNo" value="NO" formControlName="pidioPropina">
-                <label class="form-check-label" for="propinaNo">No</label>
+
+              <!-- Subcriterio C -->
+              <div class="subcriterio-block mb-3">
+                <label class="form-label small">c) Los materiales educativos utilizados para su servicio fueron los adecuados:</label>
+                @if (tipoServicioSeleccionado === 'visita_guiada') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="materialesAdecuadosVisita" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else if (tipoServicioSeleccionado === 'taller') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="materialesAdecuadosTaller" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else {
+                  <div class="row g-3">
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Visita Guiada:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="materialesAdecuadosVisita" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Taller:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="materialesAdecuadosTaller" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Subcriterio D -->
+              <div class="subcriterio-block mb-3">
+                <label class="form-label small">d) Las instalaciones utilizadas fueron las adecuadas para su servicio:</label>
+                @if (tipoServicioSeleccionado === 'visita_guiada') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="instalacionesAdecuadasVisita" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else if (tipoServicioSeleccionado === 'taller') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="instalacionesAdecuadasTaller" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else {
+                  <div class="row g-3">
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Visita Guiada:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="instalacionesAdecuadasVisita" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Taller:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="instalacionesAdecuadasTaller" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
               </div>
             </div>
+
+            <!-- P6: EVALUACIÓN DEL INSTRUCTOR -->
+            <div class="form-label font-medium d-block mb-3">
+              @if (tipoServicioSeleccionado === 'visita_guiada') { 6. Instructor de la Visita Guiada }
+              @if (tipoServicioSeleccionado === 'taller') { 6. Instructor del Taller }
+              @if (tipoServicioSeleccionado === 'combinado') { 6. Instructores (Visita Guiada / Taller) }
+            </div>
+
+            <div class="mb-4">
+              <div class="subcriterio-block mb-3">
+                <label class="form-label small">a) La explicación del instructor fue clara:</label>
+                @if (tipoServicioSeleccionado === 'visita_guiada') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="explicacionClaraVisita" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else if (tipoServicioSeleccionado === 'taller') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="explicacionClaraTaller" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else {
+                  <div class="row g-3">
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Visita:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="explicacionClaraVisita" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Taller:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="explicacionClaraTaller" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <div class="subcriterio-block mb-3">
+                <label class="form-label small">b) Resolvió sus dudas:</label>
+                @if (tipoServicioSeleccionado === 'visita_guiada') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="resolvioDudasVisita" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else if (tipoServicioSeleccionado === 'taller') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="resolvioDudasTaller" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else {
+                  <div class="row g-3">
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Visita:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="resolvioDudasVisita" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Taller:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="resolvioDudasTaller" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <div class="subcriterio-block mb-3">
+                <label class="form-label small">c) Captó la atención del grupo:</label>
+                @if (tipoServicioSeleccionado === 'visita_guiada') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="captoAtencionVisita" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else if (tipoServicioSeleccionado === 'taller') {
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="captoAtencionTaller" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                } @else {
+                  <div class="row g-3">
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Visita:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="captoAtencionVisita" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                    <div class="col-md-6"><span class="d-block small text-muted mb-2">Instructor Taller:</span>
+                      <div class="escala-caritas-compacta">
+                        @for (opcion of opcionesAtencion; track opcion.valor) {
+                          <label class="carita-solo">
+                            <input type="radio" [value]="opcion.valor" formControlName="captoAtencionTaller" class="radio-oculto">
+                            <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                          </label>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- P7: Calificación General -->
+            <div class="mb-4">
+              <label class="form-label font-medium d-block mb-2">7. Calificación general otorgada:</label>
+              <div class="escala-caritas-compacta">
+                @for (opcion of opcionesAtencion; track opcion.valor) {
+                  <label class="carita-solo">
+                    <input type="radio" [value]="opcion.valor" formControlName="calificacionGeneral" class="radio-oculto">
+                    <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                  </label>
+                }
+              </div>
+            </div>
+
+            <!-- P8: Expectativas -->
+            <div class="mb-4">
+              <label class="form-label d-block">8. ¿Se cumplieron sus expectativas?</label>
+              <div class="d-flex gap-4 mt-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="expSi" value="SI" formControlName="cumplioExpectativas">
+                  <label class="form-check-label" for="expSi">Sí</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="expNo" value="NO" formControlName="cumplioExpectativas">
+                  <label class="form-check-label" for="expNo">No</label>
+                </div>
+              </div>
+              @if (encuestaForm.value.gustoVisita) {
+                <div class="mt-2">
+                  <input type="text" class="form-control" placeholder="¿Por qué?" formControlName="porqueNoExpectativas">
+                </div>
+              }
+            </div>
+
+            <!-- P9: Instalaciones -->
+            <div class="mb-4">
+              <label class="form-label font-medium d-block mb-2">9. Instalaciones del Jardín Botánico</label>
+
+              <div class="mb-3">
+                <label class="form-label d-block small mb-2">Sanitarios:</label>
+                <div class="escala-caritas-compacta">
+                  @for (opcion of opcionesAtencion; track opcion.valor) {
+                    <label class="carita-solo">
+                      <input type="radio" value="NA" formControlName="estadoSanitarios" class="radio-oculto">
+                      <span class="badge border text-dark px-2 py-1" style="cursor: pointer;">N/A</span>   
+                      <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                    </label>
+                  }
+                </div>
+              </div>
+
+              @if (tipoServicioSeleccionado === 'taller' || tipoServicioSeleccionado === 'combinado') {
+                <div class="mb-3">
+                  <label class="form-label d-block small mb-2">Salones:</label>
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="estadoSalones" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (tipoServicioSeleccionado === 'visita_guiada' || tipoServicioSeleccionado === 'combinado') {
+                <div class="mb-3">
+                  <label class="form-label d-block small mb-2">Exteriores:</label>
+                  <div class="escala-caritas-compacta">
+                    @for (opcion of opcionesAtencion; track opcion.valor) {
+                      <label class="carita-solo">
+                        <input type="radio" [value]="opcion.valor" formControlName="estadoExteriores" class="radio-oculto">
+                        <img [src]="opcion.img" [alt]="opcion.label" [title]="opcion.label" class="carita-img">
+                      </label>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+
+          <!-- SECCIÓN 3: OBSERVACIONES FINAL -->
+          <section class="section-card mb-4">
+            <h2 class="section-title">
+              <i class="fa-solid fa-comment-dots me-2"></i>
+              Comentarios Finales
+            </h2>
+
+            <div class="mb-4">
+              <label class="form-label d-block">10. ¿Durante su servicio el instructor le pidió algún tipo de propina?</label>
+              <div class="d-flex gap-4 mt-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="propinaSi" value="SI" formControlName="pidioPropina">
+                  <label class="form-check-label" for="propinaSi">Sí</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="propinaNo" value="NO" formControlName="pidioPropina">
+                  <label class="form-check-label" for="propinaNo">No</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="comentarios" class="form-label">11. Comentarios y sugerencias:</label>
+              <textarea id="comentarios" class="form-control" rows="3" placeholder="Escriba aquí sus opiniones..." formControlName="comentarios"></textarea>
+            </div>
+          </section>
+
+          <!-- ACCIONES DEL FORMULARIO -->
+          <div class="form-actions">
+            <button type="submit" class="btn btn-siguiente px-4 py-2" [disabled]="enviando()">
+              <i class="fa-solid fa-paper-plane me-2"></i>
+              {{ enviando() ? 'Enviando...' : 'Enviar Encuesta' }}
+            </button>
           </div>
 
-          <div class="mb-4">
-            <label for="comentarios" class="form-label">11. Comentarios y sugerencias:</label>
-            <textarea id="comentarios" class="form-control" rows="3" placeholder="Escriba aquí sus opiniones..." formControlName="comentarios"></textarea>
-          </div>
-        </section>
-
-        <!-- ACCIONES DEL FORMULARIO -->
-        <div class="form-actions">
-          <button type="submit" class="btn btn-siguiente px-4 py-2">
-            <i class="fa-solid fa-paper-plane me-2"></i> Enviar Encuesta
+        </form>
+      } @else {
+        <div class="text-center py-5">
+          <i class="fa-solid fa-circle-check text-success" style="font-size: 4rem;"></i>
+          <h2 class="mt-3 fw-bold text-success">¡Muchas gracias por tu evaluación!</h2>
+          <p class="text-muted mb-4">Tu opinión fue registrada correctamente y nos ayuda a mejorar el Jardín Botánico Universitario BUAP.</p>
+          <button type="button" class="btn btn-siguiente px-4 py-2" (click)="irAlInicio()">
+            Ir a la página principal
           </button>
         </div>
-
-      </form>
+      }
     </div>
 
   </div>
 </div>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\encuestas\encuesta-satisfaccion\encuesta-satisfaccion.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\encuestas\encuesta-satisfaccion\encuesta-satisfaccion.ts ==========
 
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgOptimizedImage } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-encuesta-satisfaccion',
@@ -620,10 +633,16 @@ import { Router } from '@angular/router';
   templateUrl: './encuesta-satisfaccion.html',
   styleUrl: './encuesta-satisfaccion.scss'
 })
-export class EncuestaSatisfaccionComponent {
+export class EncuestaSatisfaccionComponent implements OnInit {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  readonly folioAsociado = signal<string>('');
+  readonly instructorAsociado = signal<string>('');
+  readonly enviando = signal<boolean>(false);
+  readonly encuestaEnviada = signal<boolean>(false);
 
   encuestaForm = this.fb.group({
     tipoServicio: ['visita_guiada', Validators.required],
@@ -632,36 +651,31 @@ export class EncuestaSatisfaccionComponent {
     gustoVisita: ['', Validators.required],
     porqueNoGusto: [''],
     comoContacto: ['', Validators.required],
-    atencionRecibida: [null, Validators.required],
-    calidadInformacionVisita: [null],
-    calidadInformacionTaller: [null],
-    cumplioObjetivoVisita: [null],
-    cumplioObjetivoTaller: [null],
-    materialesAdecuadosVisita: [null],
-    materialesAdecuadosTaller: [null],
-    instalacionesAdecuadasVisita: [null],
-    instalacionesAdecuadasTaller: [null],
-    explicacionClaraVisita: [null],
-    explicacionClaraTaller: [null],
-    resolvioDudasVisita: [null],
-    resolvioDudasTaller: [null],
-    captoAtencionVisita: [null],
-    captoAtencionTaller: [null],
-    calificacionGeneral: [null, Validators.required],
+    atencionRecibida: [null as number | null, Validators.required],
+    calidadInformacionVisita: [null as number | null],
+    calidadInformacionTaller: [null as number | null],
+    cumplioObjetivoVisita: [null as number | null],
+    cumplioObjetivoTaller: [null as number | null],
+    materialesAdecuadosVisita: [null as number | null],
+    materialesAdecuadosTaller: [null as number | null],
+    instalacionesAdecuadasVisita: [null as number | null],
+    instalacionesAdecuadasTaller: [null as number | null],
+    explicacionClaraVisita: [null as number | null],
+    explicacionClaraTaller: [null as number | null],
+    resolvioDudasVisita: [null as number | null],
+    resolvioDudasTaller: [null as number | null],
+    captoAtencionVisita: [null as number | null],
+    captoAtencionTaller: [null as number | null],
+    calificacionGeneral: [null as number | null, Validators.required],
+    calificacionTaller: [null as number | null],
     cumplioExpectativas: ['', Validators.required],
     porqueNoExpectativas: [''],
-    estadoSanitarios: [null],
-    estadoExteriores: [null],
-    estadoSalones: [null],
+    estadoSanitarios: [null as number | string | null],
+    estadoExteriores: [null as number | string | null],
+    estadoSalones: [null as number | string | null],
     pidioPropina: ['', Validators.required],
     comentarios: [''],
   });
-
-  get tipoServicioSeleccionado(): string {
-    return this.encuestaForm.get('tipoServicio')?.value || 'visita_guiada';
-  }
-
-  enviando = false;
 
   readonly opcionesAtencion = [
     { valor: 1, img: '/assets/caritas/mala.png', label: 'Mala' },
@@ -669,8 +683,45 @@ export class EncuestaSatisfaccionComponent {
     { valor: 3, img: '/assets/caritas/buena.png', label: 'Buena' }
   ];
 
+  get tipoServicioSeleccionado(): string {
+    return this.encuestaForm.get('tipoServicio')?.value || 'visita_guiada';
+  }
+
+  ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const folio = (params.get('folio') || '').trim();
+    const tipo = (params.get('tipo') || '').trim();
+    const instructor = (params.get('instructor') || '').trim();
+    const taller = (params.get('taller') || '').trim();
+
+    if (folio) this.folioAsociado.set(folio);
+    if (instructor) this.instructorAsociado.set(instructor);
+
+    if (tipo === 'visita_guiada' || tipo === 'taller' || tipo === 'combinado') {
+      this.encuestaForm.controls.tipoServicio.setValue(tipo);
+    }
+    if (taller) {
+      this.encuestaForm.controls.nombreTaller.setValue(taller);
+    }
+
+    this.actualizarValidacionTaller(this.tipoServicioSeleccionado);
+    this.encuestaForm.controls.tipoServicio.valueChanges.subscribe((nuevoTipo) => {
+      this.actualizarValidacionTaller(nuevoTipo || 'visita_guiada');
+    });
+  }
+
+  private actualizarValidacionTaller(tipo: string): void {
+    const ctrl = this.encuestaForm.controls.nombreTaller;
+    if (tipo === 'taller' || tipo === 'combinado') {
+      ctrl.setValidators([Validators.required]);
+    } else {
+      ctrl.clearValidators();
+    }
+    ctrl.updateValueAndValidity({ emitEvent: false });
+  }
+
   enviarEncuesta(): void {
-    if (this.enviando) return;
+    if (this.enviando()) return;
 
     if (this.encuestaForm.invalid) {
       this.encuestaForm.markAllAsTouched();
@@ -678,11 +729,12 @@ export class EncuestaSatisfaccionComponent {
       return;
     }
 
-    this.enviando = true;
+    this.enviando.set(true);
     const formValues = this.encuestaForm.getRawValue();
 
-    // Mapeo adaptado para empatar con la estructura de la BD y FastAPI
     const payload = {
+      folio: this.folioAsociado() || null,
+      instructor: this.instructorAsociado() || '',
       tipo_servicio: formValues.tipoServicio,
       nombre_taller: formValues.nombreTaller || null,
       conocia_jardin: formValues.conociaJardin,
@@ -695,29 +747,33 @@ export class EncuestaSatisfaccionComponent {
       porque_no_expectativas: formValues.porqueNoExpectativas || null,
       pidio_propina: formValues.pidioPropina,
       comentarios: formValues.comentarios || null,
-      respuestas_detalle: formValues // Guarda el objeto JSON completo en Mariadb
+      respuestas_detalle: {
+        ...formValues,
+        folio: this.folioAsociado() || null,
+        instructor: this.instructorAsociado() || ''
+      }
     };
 
-    // Petición HTTP a la ruta relativa enviada en el proxy /api/encuestas
     this.http.post('/api/encuestas', payload).subscribe({
       next: () => {
-        this.enviando = false;
-        alert('¡Muchas gracias! Tu encuesta ha sido registrada exitosamente.');
-        this.encuestaForm.reset({ tipoServicio: 'visita_guiada' });
-        this.router.navigate(['/inicio']);
+        this.enviando.set(false);
+        this.encuestaEnviada.set(true);
       },
       error: (err) => {
-        this.enviando = false;
+        this.enviando.set(false);
         console.error('Error al guardar encuesta:', err);
-        const mensajeError = err?.error?.detail || 'No se pudo enviar la encuesta. Por favor intenta de nuevo.';
-        alert(mensajeError);
+        alert(err?.error?.detail || 'No se pudo enviar la encuesta. Por favor intenta de nuevo.');
       }
     });
+  }
+
+  irAlInicio(): void {
+    this.router.navigate(['/inicio']);
   }
 }
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\encuestas\evaluacion-servicios\evaluacion-servicios.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\encuestas\evaluacion-servicios\evaluacion-servicios.html ==========
 
 <div class="evaluacion-interno-container">
   <div class="form-container shadow-sm">
@@ -726,13 +782,13 @@ export class EncuestaSatisfaccionComponent {
     <header class="encabezado-institucional">
       <div class="header-brand">
         <div class="d-flex align-items-center gap-3">
-          <img src="assets/logo-BUAP.jpg" alt="Logo BUAP" class="logo-institucional" priority />
+          <img src="assets/logo-BUAP.jpg" alt="Logo BUAP" class="logo-institucional" />
           <div>
             <h1>Jardín Botánico Universitario</h1>
             <span class="subtitulo-header">Área de Educación y Divulgación — Evaluación de Servicios</span>
           </div>
         </div>
-        <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-institucional" priority />
+        <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-institucional"  />
       </div>
     </header>
 
@@ -900,6 +956,10 @@ export class EncuestaSatisfaccionComponent {
                   <input id="horaInicio" type="time" class="form-control" formControlName="horaInicio" />
                 </div>
                 <div class="mb-2">
+                  <label for="adelantoInicio" class="form-label small">Adelanto (minutos)</label>
+                  <input id="adelantoInicio" type="number" min="0" class="form-control" formControlName="adelantoInicio" />
+                </div>
+                <div class="mb-2">
                   <label for="retrasoInicio" class="form-label small">Retraso (minutos)</label>
                   <input id="retrasoInicio" type="number" min="0" class="form-control" formControlName="retrasoInicio" />
                 </div>
@@ -954,9 +1014,16 @@ export class EncuestaSatisfaccionComponent {
         </section>
 
         <!-- ACCIONES FINALES -->
+        @if (mensajeExito()) {
+          <div class="alert alert-success" role="status">{{ mensajeExito() }}</div>
+        }
+        @if (mensajeError()) {
+          <div class="alert alert-danger" role="alert">{{ mensajeError() }}</div>
+        }
         <div class="form-actions">
-          <button type="button" class="btn btn-siguiente px-4 py-2" (click)="guardarEvaluacion()">
-            <i class="fa-solid fa-floppy-disk me-2"></i> Guardar Evaluación Interna
+          <button type="button" class="btn btn-siguiente px-4 py-2" [disabled]="guardando()" (click)="guardarEvaluacion()">
+            <i class="fa-solid fa-floppy-disk me-2"></i>
+            {{ guardando() ? 'Guardando...' : 'Guardar Evaluación Interna' }}
           </button>
         </div>
 
@@ -966,12 +1033,13 @@ export class EncuestaSatisfaccionComponent {
 </div>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\encuestas\evaluacion-servicios\evaluacion-servicios.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\encuestas\evaluacion-servicios\evaluacion-servicios.ts ==========
 
-import { Component, ChangeDetectionStrategy, inject, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, OnInit, ViewChild, ElementRef, AfterViewInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-evaluacion-servicios-interno',
@@ -984,41 +1052,44 @@ import { HttpClient } from '@angular/common/http';
 export class EvaluacionServiciosComponent implements OnInit, AfterViewInit {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
+  private route = inject(ActivatedRoute);
 
   @ViewChild('signatureCanvas') signatureCanvas!: ElementRef<HTMLCanvasElement>;
   private ctx!: CanvasRenderingContext2D;
   private isDrawing = false;
   private signatureDataUrl: string | null = null;
 
+  readonly guardando = signal(false);
+  readonly buscando = signal(false);
+  readonly mensajeExito = signal('');
+  readonly mensajeError = signal('');
+
   readonly form = this.fb.nonNullable.group({
     tipoServicio: ['visita_guiada', Validators.required],
-    folio: ['BUAP-EVAL-2026-001'],
+    folio: ['', Validators.required],
     fecha: ['', Validators.required],
     nombreEscuela: ['', Validators.required],
     instructorVisita: [''],
     instructorTaller: [''],
 
-    // Revisión de Procedimientos
     fechaRevision: [''],
     instructorRevision: [''],
     observaciones: [''],
 
-    // Indicadores: Reservados
     estudiantesReservados: [0, [Validators.min(0)]],
     maestrosReservados: [0, [Validators.min(0)]],
     padresReservados: [0, [Validators.min(0)]],
 
-    // Indicadores: Recibidos
     estudiantesRecibidos: [0, [Validators.min(0)]],
     maestrosRecibidos: [0, [Validators.min(0)]],
     padresRecibidos: [0, [Validators.min(0)]],
 
-    // Tiempos
     horaInicio: [''],
-    retrasoInicio: [0],
+    adelantoInicio: [0, [Validators.min(0)]],
+    retrasoInicio: [0, [Validators.min(0)]],
     causaInicio: [''],
     horaTermino: [''],
-    retrasoTermino: [0],
+    retrasoTermino: [0, [Validators.min(0)]],
     causaTermino: [''],
   });
 
@@ -1028,7 +1099,20 @@ export class EvaluacionServiciosComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     const hoy = new Date().toISOString().split('T')[0];
-    this.form.patchValue({ fecha: hoy, fechaRevision: hoy });
+    const usuarioActual = localStorage.getItem('usuarioNombre') || '';
+    const folioParam = (this.route.snapshot.queryParamMap.get('folio') || '').trim();
+
+    this.form.patchValue({
+      fecha: hoy,
+      fechaRevision: hoy,
+      instructorVisita: usuarioActual,
+      instructorRevision: usuarioActual,
+      folio: folioParam
+    });
+
+    if (folioParam) {
+      this.buscarPorFolio(true);
+    }
   }
 
   ngAfterViewInit(): void {
@@ -1039,9 +1123,12 @@ export class EvaluacionServiciosComponent implements OnInit, AfterViewInit {
     this.ctx.lineWidth = 2;
     this.ctx.lineCap = 'round';
     this.ctx.strokeStyle = '#0f172a';
+
+    if (this.signatureDataUrl) {
+      this.dibujarFirmaEnCanvas(this.signatureDataUrl);
+    }
   }
 
-  /* LÓGICA DE DIBUJO DE FIRMA EN CANVAS (MOUSE + TÁCTIL) */
   startDrawing(event: MouseEvent): void {
     this.isDrawing = true;
     this.ctx.beginPath();
@@ -1085,15 +1172,30 @@ export class EvaluacionServiciosComponent implements OnInit, AfterViewInit {
     this.signatureDataUrl = null;
   }
 
+  private dibujarFirmaEnCanvas(dataUrl: string): void {
+    if (!this.ctx || !this.signatureCanvas) return;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = this.signatureCanvas.nativeElement;
+      this.ctx.clearRect(0, 0, canvas.width, canvas.height);
+      this.ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    img.src = dataUrl;
+  }
+
   guardarEvaluacion(): void {
+    if (this.guardando()) return;
+    this.mensajeExito.set('');
+    this.mensajeError.set('');
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      alert('Por favor completa los campos obligatorios del registro.');
+      this.mensajeError.set('Completa los campos obligatorios (Folio, Fecha y Nombre de la Escuela).');
       return;
     }
 
     if (!this.signatureDataUrl) {
-      alert('Se requiere la firma electrónica del instructor para guardar la evaluación.');
+      this.mensajeError.set('Se requiere la firma electrónica del instructor para guardar la evaluación.');
       return;
     }
 
@@ -1103,37 +1205,54 @@ export class EvaluacionServiciosComponent implements OnInit, AfterViewInit {
       timestampFirma: new Date().toISOString()
     };
 
-    console.log('Evaluación registrada para enviar al servidor:', payload);
-
+    this.guardando.set(true);
     this.http.post('/api/evaluaciones-internas', payload).subscribe({
-      next: () => alert('Evaluación interna guardada exitosamente.'),
-      error: () => alert('Error al registrar la evaluación en el servidor.')
+      next: () => {
+        this.guardando.set(false);
+        this.mensajeExito.set(`Evaluación interna del folio ${payload.folio} guardada correctamente en MariaDB.`);
+      },
+      error: (err) => {
+        this.guardando.set(false);
+        this.mensajeError.set(err?.error?.detail || 'Error al registrar la evaluación en el servidor.');
+      }
     });
   }
 
-  buscarPorFolio(): void {
+  buscarPorFolio(silencioso = false): void {
     const folio = this.form.controls.folio.value.trim();
     if (!folio) {
-      alert('Ingresa un número de folio para buscar.');
+      if (!silencioso) this.mensajeError.set('Ingresa un número de folio para buscar.');
       return;
     }
 
-    this.http.get<any>(`/api/evaluaciones-internas/${folio}`).subscribe({
+    this.buscando.set(true);
+    this.mensajeError.set('');
+    this.mensajeExito.set('');
+
+    this.http.get<any>(`/api/evaluaciones-internas/${encodeURIComponent(folio)}`).subscribe({
       next: (datosPrevios) => {
-        // Rellena los campos guardados previamente sin borrar el resto
+        this.buscando.set(false);
         this.form.patchValue(datosPrevios);
-        alert(`Datos cargados exitosamente para el folio: ${folio}`);
+        if (datosPrevios.firmaDigitalBase64) {
+          this.signatureDataUrl = datosPrevios.firmaDigitalBase64;
+          this.dibujarFirmaEnCanvas(datosPrevios.firmaDigitalBase64);
+        }
+        if (!silencioso) {
+          this.mensajeExito.set(`Datos cargados para el folio ${folio}.`);
+        }
       },
-      error: (err) => {
-        console.warn('Folio no encontrado:', err);
-        alert('No se encontró un registro previo con ese folio. Puedes crearlo como un nuevo registro.');
+      error: () => {
+        this.buscando.set(false);
+        if (!silencioso) {
+          this.mensajeError.set('No se encontró un registro previo ni solicitud con ese folio. Puedes llenarlo como nuevo.');
+        }
       }
     });
   }
 }
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\pages\inicio\inicio.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\pages\inicio\inicio.html ==========
 
 <div class="landing-wrapper">
 
@@ -1367,7 +1486,7 @@ export class EvaluacionServiciosComponent implements OnInit, AfterViewInit {
 </div>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\pages\inicio\inicio.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\pages\inicio\inicio.ts ==========
 
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -1405,7 +1524,6 @@ interface FotoGaleria {
 export class InicioComponent {
   private router = inject(Router);
 
-  // Puedes colocar tus futuras fotos en public/assets/ y actualizar la ruta en 'imagen'
   readonly servicios: ServicioDestacado[] = [
     {
       titulo: 'Visita Guiada',
@@ -1414,7 +1532,7 @@ export class InicioComponent {
       icono: 'bi-compass-fill',
       etiqueta: 'Todos los niveles',
       imagen: '/assets/foto2.jpg',
-      fallback: '/assets/foto2.jpg'
+      fallback: '/assets/fondoJB.jpg'
     },
     {
       titulo: 'Visita Temática',
@@ -1423,7 +1541,7 @@ export class InicioComponent {
       icono: 'bi-flower1',
       etiqueta: 'Secundaria a Licenciatura',
       imagen: '/assets/detective4.jpg',
-      fallback: '/assets/detective4.jpg'
+      fallback: '/assets/fondoJB.jpg'
     },
     {
       titulo: 'Talleres Educativos',
@@ -1432,18 +1550,17 @@ export class InicioComponent {
       icono: 'bi-mortarboard-fill',
       etiqueta: 'Práctico e interactivo',
       imagen: '/assets/plantasmedicinales.jpg',
-      fallback: '/assets/plantasmedicinales.jpg'
+      fallback: '/assets/fondoJB.jpg'
     }
   ];
 
-  // Galería preparada para las fotos que agregues a tu carpeta de assets
   readonly galeria: FotoGaleria[] = [
     {
       titulo: 'Colecciones Botánicas al Aire Libre',
       categoria: 'Biodiversidad',
       icono: 'bi-tree-fill',
       imagen: '/assets/foto19.jpg',
-      fallback: '/assets/foto19.jpg',
+      fallback: '/assets/fondoJB.jpg',
       destacada: true
     },
     {
@@ -1451,14 +1568,14 @@ export class InicioComponent {
       categoria: 'Zonas Áridas',
       icono: 'bi-brightness-high-fill',
       imagen: '/assets/fondoJB2.jpg',
-      fallback: '/assets/fondoJB2.jpg'
+      fallback: '/assets/fondoJB.jpg'
     },
     {
       titulo: 'Lago y Humedal Universitario',
       categoria: 'Ecosistemas Acuáticos',
       icono: 'bi-water',
       imagen: '/assets/foto8.jpg',
-      fallback: '/assets/foto8.jpg'
+      fallback: '/assets/fondoJB.jpg'
     },
     {
       titulo: 'Aulas y Espacios para Talleres',
@@ -1469,7 +1586,6 @@ export class InicioComponent {
     }
   ];
 
-  // Si la foto nueva aún no existe en /assets/, carga automáticamente la imagen de respaldo
   onImageError(event: Event, fallbackUrl: string): void {
     const imgElement = event.target as HTMLImageElement;
     if (imgElement && imgElement.src !== location.origin + fallbackUrl) {
@@ -1499,7 +1615,7 @@ export class InicioComponent {
 }
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\consultar-solicitud\consultar-solicitud.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\consultar-solicitud\consultar-solicitud.html ==========
 
 <app-header></app-header>
 
@@ -1672,7 +1788,7 @@ export class InicioComponent {
 <app-footer></app-footer>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\consultar-solicitud\consultar-solicitud.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\consultar-solicitud\consultar-solicitud.ts ==========
 
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -1814,14 +1930,16 @@ export class ConsultarSolicitudComponent {
     }
   };
 
-  buscarSolicitud(): void {
+  buscarSolicitud(preservarExito = false): void {
     const folioLimpio = this.folio.trim();
     const correoLimpio = this.correo.trim();
     if (!folioLimpio || !correoLimpio) return;
 
     this.buscando.set(true);
     this.busquedaRealizada = false;
-    this.mensajeExito = false;
+    if (!preservarExito) {
+      this.mensajeExito = false;
+    }
     this.solicitudEncontrada = null;
 
     this.http.get<SolicitudVisitaDetalle>(
@@ -1895,6 +2013,8 @@ export class ConsultarSolicitudComponent {
     if (!this.solicitudEncontrada) return;
 
     const formData = new FormData();
+    formData.append('correo_verificacion', this.solicitudEncontrada.correo || this.correo.trim());
+
     Object.entries(evento.valores).forEach(([key, val]) => {
       if (val !== undefined && val !== null && String(val).trim() !== '') {
         formData.append(key, String(val).trim());
@@ -1908,9 +2028,14 @@ export class ConsultarSolicitudComponent {
     this.http.put(`/api/solicitudes/${encodeURIComponent(this.solicitudEncontrada.folio)}/correccion`, formData)
       .subscribe({
         next: () => {
+          // Si corrigieron su correo, actualizamos el campo de búsqueda antes de recargar
+          if (evento.valores['correos']) {
+            const primerCorreo = String(evento.valores['correos']).split(',')[0].trim();
+            if (primerCorreo) this.correo = primerCorreo;
+          }
           this.mostrarModalCorreccion = false;
           this.mensajeExito = true;
-          this.buscarSolicitud();
+          this.buscarSolicitud(true);
         },
         error: (err) => {
           console.error('Error al enviar corrección:', err);
@@ -1925,7 +2050,7 @@ export class ConsultarSolicitudComponent {
 }
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\modal-correccion\modal-correccion.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\modal-correccion\modal-correccion.html ==========
 
 <div class="modal-backdrop" (click)="cerrar.emit()">
   <div class="modal-content" (click)="$event.stopPropagation()">
@@ -2039,7 +2164,7 @@ export class ConsultarSolicitudComponent {
 </div>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\modal-correccion\modal-correccion.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\modal-correccion\modal-correccion.ts ==========
 
 import { Component, EventEmitter, Input, Output, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -2149,7 +2274,7 @@ export class ModalCorreccionComponent implements OnInit {
 }
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\Programa-servicio\programa-actividades.service.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\Programa-servicio\programa-actividades.service.ts ==========
 
 import { Injectable } from '@angular/core';
 
@@ -2283,7 +2408,7 @@ export class ProgramaActividadesService {
 
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\Programa-servicio\Programa-servicio.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\Programa-servicio\Programa-servicio.html ==========
 
 <div class="container py-4">
   <div class="form-container shadow-lg">
@@ -2581,7 +2706,7 @@ export class ProgramaActividadesService {
 
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\Programa-servicio\Programa-servicio.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\Programa-servicio\Programa-servicio.ts ==========
 
 import { Component, ChangeDetectionStrategy, inject, computed, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, FormArray, FormGroup, AbstractControl } from '@angular/forms';
@@ -2598,7 +2723,7 @@ type TipoBloque = 'tabla' | 'grupo';
   selector: 'app-programa-servicio',
   standalone: true,
   imports: [ReactiveFormsModule, NgOptimizedImage],
-  templateUrl: './programa-servicio.html',
+  templateUrl: './Programa-servicio.html',
   styleUrl: './Programa-servicio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -2891,10 +3016,9 @@ export class ProgramaServicioComponent implements OnInit {
 
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\solicitud-wizard\solicitud-wizard.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\solicitud-wizard\solicitud-wizard.html ==========
 
 <app-header></app-header>
-<router-outlet></router-outlet>
 
 <div class="container py-4">
     <!-- ============================================================
@@ -3011,8 +3135,7 @@ export class ProgramaServicioComponent implements OnInit {
                                 placeholder="N° Int. (Opcional)"
                                 [class.is-invalid]="solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched">
                             @if (solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> N° interior
-                                obligatorio.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Formato de N° interior inválido.</div>
                             }
                         </div>
                         <div class="col-md-5">
@@ -3029,11 +3152,10 @@ export class ProgramaServicioComponent implements OnInit {
                                 <span class="input-group-text"><i class="bi bi-mailbox"></i></span>
                                 <input type="text" class="form-control" id="cp" formControlName="cp" placeholder="C.P."
                                     [class.is-invalid]="solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched">
-                                @if (solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched) {
-                                <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Código
-                                    postal obligatorio.</div>
-                                }
                             </div>
+                            @if (solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched) {
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Código postal de 5 dígitos obligatorio.</div>
+                            }
                         </div>
                         <div class="col-md-4">
                             <input type="text" class="form-control" id="municipio" formControlName="municipio"
@@ -3912,10 +4034,12 @@ export class ProgramaServicioComponent implements OnInit {
                                 formControlName="estudiantes_grupo" min="1" step="1" (keydown)="evitarNegativos($event)"
                                 (input)="sanitizarPositivo('estudiantes_grupo', 1)"
                                 [class.is-invalid]="solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched">
-                            @if (solicitudForm.controls.estudiantes_grupo.invalid &&
-                            solicitudForm.controls.estudiantes_grupo.touched) {
-                            <div class="field-error text-center"><i class="bi bi-exclamation-circle-fill me-1"></i>
-                                Mínimo 10 alumnos por grupo.</div>
+                            @if (solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched) {
+                            <div class="field-error text-center">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                @if (solicitudForm.controls.estudiantes_grupo.errors?.['max']) { Máximo 60 alumnos por grupo. }
+                                @else { Mínimo 10 alumnos por grupo. }
+                            </div>
                             }
                         </div>
                         <div class="col-6 col-md-3">
@@ -4685,13 +4809,13 @@ export class ProgramaServicioComponent implements OnInit {
 </div>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\reservas\solicitud-wizard\solicitud-wizard.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\reservas\solicitud-wizard\solicitud-wizard.ts ==========
 
-import { Component, ChangeDetectionStrategy, inject, signal, computed, AfterViewInit, OnInit, ElementRef, viewChild, effect } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, AfterViewInit, OnInit, OnDestroy, ElementRef, viewChild, effect } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NgOptimizedImage } from '@angular/common';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import flatpickr from 'flatpickr';
 import { Spanish } from 'flatpickr/dist/l10n/es.js';
@@ -4715,23 +4839,29 @@ export function serviciosValidator(): ValidatorFn {
     return null;
   };
 }
+
 @Component({
   selector: 'app-solicitud-wizard',
   standalone: true,
-  imports: [ReactiveFormsModule, NgOptimizedImage, HeaderComponent, RouterOutlet],
+  imports: [ReactiveFormsModule, NgOptimizedImage, HeaderComponent],
   templateUrl: './solicitud-wizard.html',
   styleUrl: './solicitud-wizard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SolicitudWizardComponent implements OnInit, AfterViewInit {
+export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestroy {
   private fb = inject(FormBuilder).nonNullable;
   private router = inject(Router);
   private http = inject(HttpClient);
   private checklistRegistry = inject(ChecklistRegistryService);
+
   fechaInput = viewChild<ElementRef>('fechaInput');
   fechaContainer = viewChild<ElementRef>('fechaContainer');
   horaInput = viewChild<ElementRef>('horaInput');
   horaContainer = viewChild<ElementRef>('horaContainer');
+
+  private fpFecha?: { destroy(): void };
+  private fpHora?: { destroy(): void };
+
   pasoActual = signal<number>(1);
   archivoFisico: File | null = null;
   nombreArchivo = signal<string>('');
@@ -4752,7 +4882,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
   private regexNombres = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.,'-]+$/;
   private regexDireccion = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.,#()°"'-]+$/;
   private regexAlfanumerico = /^[a-zA-Z0-9\s\/-]+$/;
-  // Permite números con o sin "$", comas y "MXN" (ej. 350, 350.00, $350.00 MXN)
   private regexMonto = /^\$?\s*\d+(,\d{3})*(\.\d{1,2})?(\s*MXN)?$/i;
 
   constructor() {
@@ -4761,7 +4890,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
       this.solicitudForm.controls.titular.setValue(nombreEscuela ?? '', { emitEvent: false });
     });
 
-    // 2. Actualizar automáticamente el monto_pagar con el 50% de anticipo (o montoTotal) y mantenerlo bloqueado
+    // 2. Actualizar automáticamente el monto_pagar con el 50% de anticipo
     effect(() => {
       const anticipo = this.montoAnticipo();
       this.solicitudForm.controls.monto_pagar.setValue(anticipo.toFixed(2), { emitEvent: false });
@@ -4827,6 +4956,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
   });
 
   montoAnticipo = computed(() => this.montoTotal() * 0.5);
+
   ngOnInit(): void {
     this.http.get<{ limiteVisitantes: number; diasFestivos: { id: number; fecha: string; nombre: string }[] }>('/api/configuracion')
       .subscribe({
@@ -4843,13 +4973,19 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     this.inicializarCalendarios();
   }
 
+  ngOnDestroy(): void {
+    this.fpFecha?.destroy();
+    this.fpHora?.destroy();
+  }
+
   inicializarCalendarios(): void {
     if (this.fechaInput()?.nativeElement) {
       const minDate = new Date();
       minDate.setDate(minDate.getDate() + 14);
       const bloqueadas = new Set(this.fechasBloqueadas());
 
-      flatpickr(this.fechaInput()!.nativeElement, {
+      this.fpFecha?.destroy();
+      this.fpFecha = flatpickr(this.fechaInput()!.nativeElement, {
         locale: Spanish,
         minDate: minDate,
         appendTo: this.fechaContainer()!.nativeElement,
@@ -4871,12 +5007,13 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
           this.solicitudForm.controls.fecha.setValue(dateStr);
           this.solicitudForm.controls.fecha.markAsTouched();
         }
-      });
+      }) as unknown as { destroy(): void };
     }
 
     if (this.horaInput()?.nativeElement) {
-      flatpickr(this.horaInput()!.nativeElement, {
-        appendTo: this.horaContainer()!.nativeElement, // <--- CLAVE: Lo mete dentro del input-group
+      this.fpHora?.destroy();
+      this.fpHora = flatpickr(this.horaInput()!.nativeElement, {
+        appendTo: this.horaContainer()!.nativeElement,
         enableTime: true,
         noCalendar: true,
         dateFormat: 'H:i',
@@ -4890,7 +5027,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
           this.solicitudForm.controls.hora.setValue(dateStr);
           this.solicitudForm.controls.hora.markAsTouched();
         }
-      });
+      }) as unknown as { destroy(): void };
     }
   }
 
@@ -4981,7 +5118,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
   irAPaso(paso: number): void {
     const actual = this.pasoActual();
 
-    // Validar Paso 1 antes de avanzar
     if (paso > actual && actual === 1 && !this.esPasoValido(1)) {
       this.solicitudForm.markAllAsTouched();
       const errores = this.obtenerCamposInvalidosPaso1();
@@ -4989,7 +5125,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    // Validar Paso 3 antes de avanzar
     if (paso > actual && actual === 3 && !this.esPasoValido(3)) {
       this.solicitudForm.controls.titular.markAsTouched();
       this.solicitudForm.controls.monto_pagar.markAsTouched();
@@ -5002,7 +5137,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    // Si entra al Paso 3 y el monto a pagar está vacío, sugerimos el 50% de anticipo
     if (paso === 3 && !this.solicitudForm.controls.monto_pagar.value && this.montoAnticipo() > 0) {
       this.solicitudForm.controls.monto_pagar.setValue(this.montoAnticipo().toFixed(2));
     }
@@ -5017,7 +5151,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
   }
 
   enviarSolicitud(): void {
-    // Candado estricto: evita múltiples clics rápidos o reenvíos si ya tiene folio
     if (this.enviandoSolicitud() || this.folioAsignado()) {
       return;
     }
@@ -5037,7 +5170,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     this.enviandoSolicitud.set(true);
 
     const formVal = this.solicitudForm.getRawValue();
-    // Limpiamos "$" Carlos, comas o "MXN" del monto_pagar para enviar un número limpio a Python
     const montoLimpio = String(formVal.monto_pagar).replace(/[^0-9.]/g, '') || String(this.montoAnticipo());
 
     const datosParaPython = {
@@ -5067,7 +5199,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
         error: (err) => {
           this.enviandoSolicitud.set(false);
           console.error('Error del servidor:', err);
-          alert('Hubo un problema de conexión al guardar la solicitud. Intenta nuevamente.');
+          alert(err?.error?.detail || 'Hubo un problema de conexión al guardar la solicitud. Intenta nuevamente.');
         }
       });
   }
@@ -5081,10 +5213,9 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     const raw = this.solicitudForm.getRawValue();
     const folio = this.folioAsignado() || 'SIN-FOLIO';
 
-    // Encabezado Institucional
-    doc.setFillColor(24, 53, 36); // Verde oscuro institucional
+    doc.setFillColor(24, 53, 36);
     doc.rect(0, 0, 210, 32, 'F');
-    doc.setFillColor(143, 186, 66); // Franja verde claro
+    doc.setFillColor(143, 186, 66);
     doc.rect(0, 32, 210, 3, 'F');
 
     doc.setTextColor(255, 255, 255);
@@ -5095,7 +5226,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     doc.setFont('helvetica', 'normal');
     doc.text('ÁREA DE EDUCACIÓN Y DIVULGACIÓN · ACUSE DE SOLICITUD DE VISITA', 14, 22);
 
-    // Caja de Folio a la derecha
     doc.setFillColor(255, 255, 255);
     doc.roundedRect(145, 7, 51, 18, 2, 2, 'F');
     doc.setTextColor(24, 53, 36);
@@ -5106,13 +5236,11 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     doc.setTextColor(30, 132, 69);
     doc.text(folio, 170.5, 21, { align: 'center' });
 
-    // Fecha de emisión
     doc.setTextColor(90, 90, 90);
     doc.setFontSize(8.5);
     doc.setFont('helvetica', 'normal');
     doc.text(`Fecha de emisión: ${new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' })}`, 14, 42);
 
-    // Tabla 1: Datos de la Institución y Contacto
     const direccionCompleta = `${raw.calle} #${raw.num_ext}${raw.num_int ? ' Int. ' + raw.num_int : ''}, Col. ${raw.colonia}, C.P. ${raw.cp}, ${raw.municipio}`;
     autoTable(doc, {
       startY: 46,
@@ -5133,7 +5261,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     let currentY = (doc as any).lastAutoTable.finalY + 8;
 
-    // Tabla 2: Detalles de la Visita y Asistentes
     const nombresServicios: Record<string, string> = {
       visita_guiada: 'Visita Guiada ($30.00 MXN)',
       visita_tematica: 'Visita Temática ($99.00 MXN)',
@@ -5171,7 +5298,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     currentY = (doc as any).lastAutoTable.finalY + 8;
 
-    // Tabla 3: Resumen Financiero y Pago
     const formatoMoneda = (val: number) => val.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
     autoTable(doc, {
@@ -5193,7 +5319,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     currentY = (doc as any).lastAutoTable.finalY + 10;
 
-    // Aviso importante al pie
     doc.setFillColor(209, 231, 222);
     doc.roundedRect(14, currentY, 182, 20, 2, 2, 'F');
     doc.setTextColor(24, 53, 36);
@@ -5214,7 +5339,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     const doc = new jsPDF();
     const folio = this.folioAsignado() || 'PRE-REGISTRO';
 
-    // Encabezado Institucional
     doc.setFillColor(24, 53, 36);
     doc.rect(0, 0, 210, 28, 'F');
     doc.setFillColor(143, 186, 66);
@@ -5228,7 +5352,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
     doc.setFont('helvetica', 'normal');
     doc.text('POLÍTICAS DE SERVICIO, CÓDIGO DE COMPORTAMIENTO Y RECOMENDACIONES', 14, 21);
 
-    // 1. Políticas de Servicio y Pagos
     autoTable(doc, {
       startY: 36,
       theme: 'grid',
@@ -5249,7 +5372,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     let currentY = (doc as any).lastAutoTable.finalY + 6;
 
-    // 2. Código de Comportamiento
     autoTable(doc, {
       startY: currentY,
       theme: 'grid',
@@ -5276,7 +5398,6 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 
     currentY = (doc as any).lastAutoTable.finalY + 6;
 
-    // 3. Recomendaciones
     autoTable(doc, {
       startY: currentY,
       theme: 'grid',
@@ -5325,14 +5446,917 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 }
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\shared\footer\footer.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\shared\encuesta-qr-modal\encuesta-qr-modal.html ==========
+
+<p>encuesta-qr-modal works!</p>
+
+
+
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\shared\encuesta-qr-modal\encuesta-qr-modal.ts ==========
+
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import * as QRCode from 'qrcode';
+
+export type TipoServicioEncuesta = 'visita_guiada' | 'taller' | 'combinado';
+
+@Component({
+  selector: 'app-encuesta-qr-modal',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="qr-backdrop" (click)="cerrar.emit()">
+      <div class="qr-card" (click)="$event.stopPropagation()">
+        <div class="qr-header">
+          <div>
+            <small>Folio: {{ folio() || 'General' }}</small>
+            <h3><i class="bi bi-qr-code me-2"></i>QR Encuesta de Satisfacción</h3>
+          </div>
+          <button type="button" class="qr-close" (click)="cerrar.emit()" aria-label="Cerrar">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div class="qr-body">
+          <div class="qr-config-row">
+            <div class="qr-field">
+              <label for="qrInstructor">Instructor / Guía (para el reporte SIGI):</label>
+              <input
+                id="qrInstructor"
+                type="text"
+                placeholder="Ej. Dr. Carlos Alberto Ruiz Jiménez"
+                [ngModel]="instructor()"
+                (ngModelChange)="instructor.set($event)"
+              />
+            </div>
+
+            @if (tipoServicio() === 'taller' || tipoServicio() === 'combinado') {
+            <div class="qr-field">
+              <label for="qrTaller">Nombre del taller (opcional):</label>
+              <input
+                id="qrTaller"
+                type="text"
+                placeholder="Ej. Crea tu herbario"
+                [ngModel]="nombreTaller()"
+                (ngModelChange)="nombreTaller.set($event)"
+              />
+            </div>
+            }
+          </div>
+
+          <div class="qr-preview-box">
+            @if (qrDataUrl()) {
+              <img [src]="qrDataUrl()" alt="Código QR de la encuesta de satisfacción" class="qr-image" />
+            } @else {
+              <div class="qr-loading">Generando código QR...</div>
+            }
+            <p class="qr-hint">
+              Muestra este código al profesor responsable y visitantes al concluir el recorrido para que evalúen el servicio.
+            </p>
+            <code class="qr-url">{{ encuestaUrl() }}</code>
+          </div>
+
+          <div class="qr-actions">
+            <button type="button" class="btn-qr btn-qr-outline" (click)="copiarEnlace()">
+              <i class="bi" [class.bi-check2]="copiado()" [class.bi-clipboard]="!copiado()"></i>
+              {{ copiado() ? 'Enlace copiado' : 'Copiar enlace' }}
+            </button>
+            <button type="button" class="btn-qr btn-qr-primary" (click)="descargarPng()" [disabled]="!qrDataUrl()">
+              <i class="bi bi-download"></i>
+              Descargar QR (PNG)
+            </button>
+          </div>
+
+          <div class="qr-mail-box">
+            <label for="qrCorreoProfesor"><i class="bi bi-envelope-fill me-1"></i> Enviar enlace por correo al profesor:</label>
+            <div class="qr-mail-row">
+              <input
+                id="qrCorreoProfesor"
+                type="email"
+                placeholder="profesor@escuela.edu.mx"
+                [ngModel]="correoDestino()"
+                (ngModelChange)="correoDestino.set($event)"
+              />
+              <button type="button" class="btn-qr btn-qr-primary" [disabled]="enviandoCorreo()" (click)="enviarEnlacePorCorreo()">
+                <i class="bi bi-send-fill"></i>
+                {{ enviandoCorreo() ? 'Enviando...' : 'Enviar' }}
+              </button>
+            </div>
+            @if (estadoCorreo()) {
+              <small class="qr-feedback-ok">{{ estadoCorreo() }}</small>
+            }
+            @if (errorCorreo()) {
+              <small class="qr-feedback-err">{{ errorCorreo() }}</small>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .qr-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1250;
+      background: rgba(11, 34, 25, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .qr-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .qr-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.35rem;
+      background: linear-gradient(135deg, #183524 0%, #2e7d32 100%);
+      color: #ffffff;
+      border-bottom: 3px solid #f4b63f;
+    }
+    .qr-header small {
+      color: #ffe082;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+    .qr-header h3 {
+      margin: 0.15rem 0 0;
+      font-size: 1.15rem;
+      color: #ffffff;
+    }
+    .qr-close {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .qr-close:hover { background: #dc3545; }
+    .qr-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .qr-config-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .qr-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #183524;
+      margin-bottom: 0.25rem;
+    }
+    .qr-field input,
+    .qr-mail-row input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1.5px solid #cbd5ce;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+    }
+    .qr-preview-box {
+      text-align: center;
+      padding: 1rem;
+      border: 1.5px dashed #a5d6a7;
+      border-radius: 12px;
+      background: #f6fbf7;
+    }
+    .qr-image {
+      width: 240px;
+      height: 240px;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(24, 53, 36, 0.12);
+    }
+    .qr-hint {
+      margin: 0.75rem 0 0.4rem;
+      font-size: 0.84rem;
+      color: #354a3f;
+    }
+    .qr-url {
+      display: block;
+      font-size: 0.74rem;
+      color: #183524;
+      background: #e8f5e9;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+    .qr-actions {
+      display: flex;
+      gap: 0.65rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-qr {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-qr-primary {
+      border: none;
+      background: #2e7d32;
+      color: #ffffff;
+    }
+    .btn-qr-primary:hover:not(:disabled) { background: #183524; }
+    .btn-qr-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-qr-outline {
+      border: 1.5px solid #2e7d32;
+      background: #ffffff;
+      color: #183524;
+    }
+    .btn-qr-outline:hover { background: #e8f5e9; }
+    .qr-mail-box {
+      padding-top: 0.85rem;
+      border-top: 1px solid #dce8de;
+    }
+    .qr-mail-box label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #183524;
+      margin-bottom: 0.35rem;
+    }
+    .qr-mail-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .qr-feedback-ok {
+      display: block;
+      margin-top: 0.4rem;
+      color: #1e8445;
+      font-weight: 700;
+    }
+    .qr-feedback-err {
+      display: block;
+      margin-top: 0.4rem;
+      color: #dc3545;
+      font-weight: 700;
+    }
+  `]
+})
+export class EncuestaQrModalComponent {
+  private http = inject(HttpClient);
+
+  readonly folio = input<string>('');
+  readonly tipoServicio = input<TipoServicioEncuesta>('visita_guiada');
+  readonly instructorInicial = input<string>('');
+  readonly cerrar = output<void>();
+
+  readonly instructor = signal(localStorage.getItem('usuarioNombre') || '');
+  readonly nombreTaller = signal('');
+  readonly qrDataUrl = signal('');
+  readonly copiado = signal(false);
+  readonly correoDestino = signal('');
+  readonly enviandoCorreo = signal(false);
+  readonly estadoCorreo = signal('');
+  readonly errorCorreo = signal('');
+
+  readonly encuestaUrl = computed(() => {
+    const params = new URLSearchParams();
+    if (this.folio().trim()) params.set('folio', this.folio().trim());
+    params.set('tipo', this.tipoServicio());
+    if (this.instructor().trim()) params.set('instructor', this.instructor().trim());
+    if (this.nombreTaller().trim()) params.set('taller', this.nombreTaller().trim());
+    return `${window.location.origin}/encuesta-satisfaccion?${params.toString()}`;
+  });
+
+  constructor() {
+    effect(() => {
+      const inicial = this.instructorInicial().trim();
+      if (inicial) this.instructor.set(inicial);
+    });
+
+    effect(() => {
+      const url = this.encuestaUrl();
+      void QRCode.toDataURL(url, {
+        width: 320,
+        margin: 2,
+        color: { dark: '#183524', light: '#ffffff' }
+      }).then(dataUrl => this.qrDataUrl.set(dataUrl));
+    });
+  }
+
+  async copiarEnlace(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.encuestaUrl());
+      this.copiado.set(true);
+      setTimeout(() => this.copiado.set(false), 2500);
+    } catch {
+      alert(this.encuestaUrl());
+    }
+  }
+
+  descargarPng(): void {
+    const url = this.qrDataUrl();
+    if (!url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `QR_Encuesta_${this.folio() || 'JBUAP'}.png`;
+    link.click();
+  }
+
+  enviarEnlacePorCorreo(): void {
+    const destino = this.correoDestino().trim();
+    if (!destino || !destino.includes('@')) {
+      this.errorCorreo.set('Ingresa un correo electrónico válido.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('destinatarios', JSON.stringify([destino]));
+    formData.append('asunto', `Encuesta de Satisfacción - Jardín Botánico BUAP (${this.folio() || 'Visita'})`);
+    formData.append(
+      'mensaje',
+      `Estimado(a) profesor(a),\n\nAgradecemos mucho su visita al Jardín Botánico Universitario BUAP.\n` +
+      `Para continuar mejorando nuestros servicios educativos, le invitamos a compartir este enlace de encuesta de satisfacción con su grupo:\n\n` +
+      `${this.encuestaUrl()}\n\n¡Muchas gracias por su participación!`
+    );
+    formData.append('folio', this.folio());
+    formData.append('paso_id', 'envio-qr-encuesta');
+
+    this.enviandoCorreo.set(true);
+    this.estadoCorreo.set('');
+    this.errorCorreo.set('');
+
+    this.http.post<{ mensaje: string }>('/api/checklists/enviar-correo', formData).subscribe({
+      next: () => {
+        this.enviandoCorreo.set(false);
+        this.estadoCorreo.set(`Enlace enviado correctamente a ${destino}.`);
+        this.correoDestino.set('');
+      },
+      error: (err) => {
+        this.enviandoCorreo.set(false);
+        this.errorCorreo.set(err?.error?.detail || 'No se pudo enviar el correo.');
+      }
+    });
+  }
+}
+
+
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\shared\ficha-visitantes-modal\ficha-visitantes-modal.html ==========
+
+<p>ficha-visitantes-modal works!</p>
+
+
+
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\shared\ficha-visitantes-modal\ficha-visitantes-modal.ts ==========
+
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
+interface SolicitudMonitorItem {
+  folio?: string;
+  solicitante?: string;
+  escuela?: string;
+  nivel?: string;
+  fechaVisita?: string;
+  horaVisita?: string;
+  num_grupos?: number;
+  estudiantes_grupo?: number;
+  num_maestros?: number;
+  num_padres?: number;
+  numeroVisitantes?: number;
+  colaboradorNombre?: string;
+}
+
+interface FichaVisitantesState {
+  fecha: string;
+  horaReservada: string;
+  horaLlegada: string;
+  escuela: string;
+  nivel: string;
+  estudiantes: number;
+  padres: number;
+  docentes: number;
+  guiaEducativo: string;
+}
+
+const STORAGE_PREFIX = 'jbuap-ficha-visitantes';
+
+@Component({
+  selector: 'app-ficha-visitantes-modal',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="ficha-backdrop" (click)="cerrar.emit()">
+      <div class="ficha-card" (click)="$event.stopPropagation()">
+        <div class="ficha-header">
+          <div>
+            <small>VIEP · Jardín Botánico Universitario BUAP · Folio: {{ folio() || 'S/F' }}</small>
+            <h3><i class="bi bi-person-lines-fill me-2"></i>Ficha de Recepción de Visitantes</h3>
+          </div>
+          <button type="button" class="ficha-close" (click)="cerrar.emit()" aria-label="Cerrar">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div class="ficha-body">
+          @if (cargando()) {
+            <div class="ficha-info">Cargando datos de la solicitud...</div>
+          }
+
+          <div class="ficha-grid-3">
+            <div class="ficha-field">
+              <label for="fichaFecha">Fecha</label>
+              <input id="fichaFecha" type="date" [ngModel]="fecha()" (ngModelChange)="fecha.set($event); guardarBorrador()" />
+            </div>
+            <div class="ficha-field">
+              <label for="fichaHoraRes">Hora reservada</label>
+              <input id="fichaHoraRes" type="time" [ngModel]="horaReservada()" (ngModelChange)="horaReservada.set($event); guardarBorrador()" />
+            </div>
+            <div class="ficha-field">
+              <label for="fichaHoraLleg">Hora de llegada</label>
+              <input id="fichaHoraLleg" type="time" [ngModel]="horaLlegada()" (ngModelChange)="horaLlegada.set($event); guardarBorrador()" />
+            </div>
+          </div>
+
+          <div class="ficha-grid-2">
+            <div class="ficha-field">
+              <label for="fichaEscuela">Escuela / Institución</label>
+              <input id="fichaEscuela" type="text" placeholder="Nombre de la escuela"
+                [ngModel]="escuela()" (ngModelChange)="escuela.set($event); guardarBorrador()" />
+            </div>
+            <div class="ficha-field">
+              <label for="fichaNivel">Nivel escolar</label>
+              <input id="fichaNivel" type="text" placeholder="Ej. Primaria, Secundaria, Licenciatura"
+                [ngModel]="nivel()" (ngModelChange)="nivel.set($event); guardarBorrador()" />
+            </div>
+          </div>
+
+          <div class="ficha-grid-3">
+            <div class="ficha-field">
+              <label for="fichaEst">Estudiantes recibidos</label>
+              <input id="fichaEst" type="number" min="0"
+                [ngModel]="estudiantes()" (ngModelChange)="estudiantes.set(aEntero($event)); guardarBorrador()" />
+            </div>
+            <div class="ficha-field">
+              <label for="fichaPadres">Padres de familia</label>
+              <input id="fichaPadres" type="number" min="0"
+                [ngModel]="padres()" (ngModelChange)="padres.set(aEntero($event)); guardarBorrador()" />
+            </div>
+            <div class="ficha-field">
+              <label for="fichaDocentes">Docentes (Cortesías)</label>
+              <input id="fichaDocentes" type="number" min="0"
+                [ngModel]="docentes()" (ngModelChange)="docentes.set(aEntero($event)); guardarBorrador()" />
+            </div>
+          </div>
+
+          <div class="ficha-totales">
+            <div class="total-box">
+              <span>Total recibidos</span>
+              <strong>{{ totalRecibidos() }}</strong>
+            </div>
+            <div class="total-box total-box--pay">
+              <span>Total pagados (Est. + Padres)</span>
+              <strong>{{ totalPagados() }}</strong>
+            </div>
+            <div class="total-box">
+              <span>Cortesías (Docentes)</span>
+              <strong>{{ docentes() }}</strong>
+            </div>
+          </div>
+
+          <div class="ficha-field">
+            <label for="fichaGuia">Guía educativo responsable</label>
+            <input id="fichaGuia" type="text" placeholder="Nombre completo del guía"
+              [ngModel]="guiaEducativo()" (ngModelChange)="guiaEducativo.set($event); guardarBorrador()" />
+          </div>
+
+          <p class="ficha-note">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            El documento PDF incluye espacio para <strong>Firma</strong> y <strong>Sello del Área Administrativa</strong>.
+          </p>
+        </div>
+
+        <div class="ficha-footer">
+          <button type="button" class="btn-ficha btn-ficha-cancel" (click)="cerrar.emit()">Cerrar</button>
+          <button type="button" class="btn-ficha btn-ficha-outline" (click)="imprimirFicha()">
+            <i class="bi bi-printer-fill"></i> Imprimir
+          </button>
+          <button type="button" class="btn-ficha btn-ficha-primary" (click)="descargarPdf()">
+            <i class="bi bi-file-earmark-pdf-fill"></i> Descargar Ficha PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .ficha-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1250;
+      background: rgba(11, 34, 25, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .ficha-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+    .ficha-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.35rem;
+      background: linear-gradient(135deg, #183524 0%, #2e7d32 100%);
+      color: #ffffff;
+      border-bottom: 3px solid #f4b63f;
+    }
+    .ficha-header small {
+      color: #ffe082;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+    }
+    .ficha-header h3 {
+      margin: 0.15rem 0 0;
+      font-size: 1.15rem;
+      color: #ffffff;
+    }
+    .ficha-close {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .ficha-close:hover { background: #dc3545; }
+    .ficha-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .ficha-info {
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      background: #e8f5e9;
+      color: #183524;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .ficha-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .ficha-grid-2 {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 600px) {
+      .ficha-grid-3, .ficha-grid-2 { grid-template-columns: 1fr; }
+    }
+    .ficha-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #183524;
+      margin-bottom: 0.25rem;
+    }
+    .ficha-field input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1.5px solid #cbd5ce;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+    }
+    .ficha-totales {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .total-box {
+      text-align: center;
+      padding: 0.7rem 0.5rem;
+      border-radius: 10px;
+      background: #f4f8f5;
+      border: 1px solid #d5e3d7;
+    }
+    .total-box--pay {
+      background: #e8f5e9;
+      border-color: #81c784;
+    }
+    .total-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: #55665c;
+      font-weight: 700;
+    }
+    .total-box strong {
+      font-size: 1.35rem;
+      color: #183524;
+    }
+    .ficha-note {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #55665c;
+      background: #fff8e6;
+      border-left: 3px solid #f4b63f;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+    }
+    .ficha-footer {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.95rem 1.25rem;
+      background: #f4f8f5;
+      border-top: 1px solid #dce8de;
+    }
+    .btn-ficha {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ficha-primary { border: none; background: #2e7d32; color: #ffffff; }
+    .btn-ficha-primary:hover { background: #183524; }
+    .btn-ficha-outline { border: 1.5px solid #2e7d32; background: #ffffff; color: #183524; }
+    .btn-ficha-outline:hover { background: #e8f5e9; }
+    .btn-ficha-cancel { border: 1px solid #cbd5ce; background: #ffffff; color: #495057; }
+  `]
+})
+export class FichaVisitantesModalComponent {
+  private http = inject(HttpClient);
+
+  readonly folio = input<string>('');
+  readonly guiaInicial = input<string>('');
+  readonly cerrar = output<void>();
+
+  readonly cargando = signal(false);
+  readonly fecha = signal(new Date().toISOString().slice(0, 10));
+  readonly horaReservada = signal('09:00');
+  readonly horaLlegada = signal(this.horaActual());
+  readonly escuela = signal('');
+  readonly nivel = signal('');
+  readonly estudiantes = signal(0);
+  readonly padres = signal(0);
+  readonly docentes = signal(0);
+  readonly guiaEducativo = signal(localStorage.getItem('usuarioNombre') || '');
+
+  readonly totalPagados = computed(() => Math.max(0, this.estudiantes()) + Math.max(0, this.padres()));
+  readonly totalRecibidos = computed(() => this.totalPagados() + Math.max(0, this.docentes()));
+
+  constructor() {
+    effect(() => {
+      const f = this.folio().trim();
+      const guia = this.guiaInicial().trim();
+      if (guia && !this.guiaEducativo()) {
+        this.guiaEducativo.set(guia);
+      }
+      this.cargarDatos(f);
+    });
+  }
+
+  aEntero(valor: unknown): number {
+    const n = Number(valor);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  }
+
+  guardarBorrador(): void {
+    const f = this.folio().trim();
+    if (!f) return;
+    const estado: FichaVisitantesState = {
+      fecha: this.fecha(),
+      horaReservada: this.horaReservada(),
+      horaLlegada: this.horaLlegada(),
+      escuela: this.escuela(),
+      nivel: this.nivel(),
+      estudiantes: this.estudiantes(),
+      padres: this.padres(),
+      docentes: this.docentes(),
+      guiaEducativo: this.guiaEducativo()
+    };
+    try {
+      localStorage.setItem(`${STORAGE_PREFIX}:${encodeURIComponent(f)}`, JSON.stringify(estado));
+    } catch {
+      // Ignorar si el almacenamiento local no está disponible.
+    }
+  }
+
+  descargarPdf(): void {
+    const doc = this.construirPdfOficial();
+    doc.save(`Ficha_Recepcion_Visitantes_${this.folio() || 'JBUAP'}.pdf`);
+  }
+
+  imprimirFicha(): void {
+    const doc = this.construirPdfOficial();
+    doc.autoPrint();
+    window.open(doc.output('bloburl'), '_blank');
+  }
+
+  private cargarDatos(folio: string): void {
+    if (!folio) return;
+
+    try {
+      const guardado = localStorage.getItem(`${STORAGE_PREFIX}:${encodeURIComponent(folio)}`);
+      if (guardado) {
+        const d = JSON.parse(guardado) as Partial<FichaVisitantesState>;
+        this.fecha.set(d.fecha ?? this.fecha());
+        this.horaReservada.set(d.horaReservada ?? '09:00');
+        this.horaLlegada.set(d.horaLlegada ?? this.horaActual());
+        this.escuela.set(d.escuela ?? '');
+        this.nivel.set(d.nivel ?? '');
+        this.estudiantes.set(this.aEntero(d.estudiantes));
+        this.padres.set(this.aEntero(d.padres));
+        this.docentes.set(this.aEntero(d.docentes));
+        this.guiaEducativo.set(d.guiaEducativo ?? (this.guiaInicial() || localStorage.getItem('usuarioNombre') || ''));
+        return;
+      }
+    } catch {
+      // Continuar con carga desde servidor
+    }
+
+    this.cargando.set(true);
+    this.http.get<SolicitudMonitorItem[]>('/api/monitor/solicitudes').subscribe({
+      next: (lista) => {
+        this.cargando.set(false);
+        const sol = lista.find(item => item.folio === folio);
+        if (!sol) return;
+
+        const estReservados = sol.estudiantes_grupo !== undefined
+          ? (sol.num_grupos ?? 1) * sol.estudiantes_grupo
+          : (sol.numeroVisitantes ?? 0);
+
+        this.fecha.set(sol.fechaVisita || this.fecha());
+        this.horaReservada.set(sol.horaVisita || '09:00');
+        this.horaLlegada.set(sol.horaVisita || this.horaActual());
+        this.escuela.set(sol.solicitante || '');
+        this.nivel.set(this.capitalizar(sol.nivel || sol.escuela || ''));
+        this.estudiantes.set(this.aEntero(estReservados));
+        this.padres.set(this.aEntero(sol.num_padres));
+        this.docentes.set(this.aEntero(sol.num_maestros));
+        this.guiaEducativo.set(this.guiaInicial() || sol.colaboradorNombre || localStorage.getItem('usuarioNombre') || '');
+        this.guardarBorrador();
+      },
+      error: () => this.cargando.set(false)
+    });
+  }
+
+  private construirPdfOficial(): jsPDF {
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+    const folioTxt = this.folio() || 'S/F';
+
+    // Encabezado institucional VIEP - BUAP
+    doc.setFillColor(24, 53, 36);
+    doc.rect(0, 0, 216, 30, 'F');
+    doc.setFillColor(143, 186, 66);
+    doc.rect(0, 30, 216, 2.5, 'F');
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('FICHA DE RECEPCIÓN DEL GRUPO DE VISITANTES', 14, 12);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.text('VIEP · Vicerrectoría de Investigación y Estudios de Posgrado', 14, 19);
+    doc.text('Jardín Botánico Universitario BUAP · Área de Educación y Divulgación', 14, 25);
+
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(156, 7, 46, 16, 2, 2, 'F');
+    doc.setTextColor(24, 53, 36);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.text('FOLIO DE VISITA', 179, 12, { align: 'center' });
+    doc.setFontSize(10.5);
+    doc.setTextColor(30, 132, 69);
+    doc.text(folioTxt, 179, 19, { align: 'center' });
+
+    autoTable(doc, {
+      startY: 40,
+      theme: 'grid',
+      styles: { fontSize: 10, cellPadding: 4, textColor: [28, 43, 36], lineColor: [180, 198, 184] },
+      body: [
+        [
+          { content: 'FECHA:', styles: { fontStyle: 'bold', fillColor: [232, 245, 233] } },
+          this.fecha(),
+          { content: 'HORA RESERVADA:', styles: { fontStyle: 'bold', fillColor: [232, 245, 233] } },
+          `${this.horaReservada()} hrs`,
+          { content: 'HORA DE LLEGADA:', styles: { fontStyle: 'bold', fillColor: [232, 245, 233] } },
+          `${this.horaLlegada()} hrs`
+        ],
+        [
+          { content: 'ESCUELA:', styles: { fontStyle: 'bold', fillColor: [232, 245, 233] } },
+          { content: this.escuela() || '—', colSpan: 3 },
+          { content: 'NIVEL:', styles: { fontStyle: 'bold', fillColor: [232, 245, 233] } },
+          this.nivel() || '—'
+        ],
+        [
+          { content: 'ESTUDIANTES:', styles: { fontStyle: 'bold', fillColor: [244, 248, 245] } },
+          { content: String(this.estudiantes()), styles: { halign: 'center', fontStyle: 'bold' } },
+          { content: 'PADRES:', styles: { fontStyle: 'bold', fillColor: [244, 248, 245] } },
+          { content: String(this.padres()), styles: { halign: 'center', fontStyle: 'bold' } },
+          { content: 'DOCENTES (CORTESÍAS):', styles: { fontStyle: 'bold', fillColor: [244, 248, 245] } },
+          { content: String(this.docentes()), styles: { halign: 'center', fontStyle: 'bold' } }
+        ],
+        [
+          { content: 'TOTAL RECIBIDOS:', styles: { fontStyle: 'bold', fillColor: [232, 245, 233] } },
+          { content: String(this.totalRecibidos()), styles: { halign: 'center', fontStyle: 'bold', fontSize: 12 } },
+          { content: 'TOTAL PAGADOS:', styles: { fontStyle: 'bold', fillColor: [232, 245, 233] } },
+          { content: String(this.totalPagados()), styles: { halign: 'center', fontStyle: 'bold', fontSize: 12 } },
+          { content: 'CORTESÍAS:', styles: { fontStyle: 'bold', fillColor: [232, 245, 233] } },
+          { content: String(this.docentes()), styles: { halign: 'center', fontStyle: 'bold', fontSize: 12 } }
+        ],
+        [
+          { content: 'GUÍA EDUCATIVO:', styles: { fontStyle: 'bold', fillColor: [244, 248, 245] } },
+          { content: this.guiaEducativo() || '—', colSpan: 5 }
+        ]
+      ]
+    });
+
+    const y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 14;
+
+    // Recuadro de Firma (izquierda) y Sello del Área Administrativa (derecha)
+    doc.setDrawColor(120, 145, 126);
+    doc.roundedRect(14, y, 88, 42, 2, 2);
+    doc.roundedRect(114, y, 88, 42, 2, 2);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(24, 53, 36);
+    doc.text('FIRMA', 58, y + 7, { align: 'center' });
+    doc.text('SELLO (ÁREA ADMINISTRATIVA)', 158, y + 7, { align: 'center' });
+
+    doc.line(24, y + 32, 92, y + 32);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(90, 105, 95);
+    doc.text(this.guiaEducativo() || 'Guía Educativo / Profesor Responsable', 58, y + 37, { align: 'center' });
+    doc.text('Sellar y regresar al instructor responsable', 158, y + 37, { align: 'center' });
+
+    return doc;
+  }
+
+  private horaActual(): string {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  private capitalizar(texto: string): string {
+    if (!texto) return '';
+    return texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
+  }
+}
+
+
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\shared\footer\footer.html ==========
 
 <footer class="jb-footer">
     <div class="footer-container">
 
-        <!-- ============================================================
-         TOP: marca + slogan + suscripción
-         ============================================================ -->
+        <!-- TOP: marca -->
         <div class="footer-top">
             <div class="footer-brand">
                 <div class="footer-brand__name">
@@ -5342,9 +6366,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
             </div>
         </div>
 
-        <!-- ============================================================
-         MIDDLE: 3 columnas
-         ============================================================ -->
+        <!-- MIDDLE: 3 columnas -->
         <div class="footer-middle">
 
             <!-- Columna: Contacto -->
@@ -5357,11 +6379,11 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
                     </li>
                     <li>
                         <span class="footer-list__icon"><i class="bi bi-telephone-fill"></i></span>
-                        <a href="tel:+522222295500">+52 222 229 5500</a>
+                        <a href="tel:+522222295500">+52 222 229 5500 ext. 7033</a>
                     </li>
                     <li>
                         <span class="footer-list__icon"><i class="bi bi-geo-alt-fill"></i></span>
-                        <a href="https://maps.google.com/?q=Ciudad+Universitaria+BUAP" target="_blank"
+                        <a href="https://maps.google.com/?q=Jardin+Botanico+Universitario+BUAP" target="_blank"
                             rel="noopener noreferrer">
                             Ciudad Universitaria, BUAP
                         </a>
@@ -5387,7 +6409,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
                     </li>
                     <li>
                         <span class="footer-list__icon"><i class="bi bi-journal-text"></i></span>
-                        <a href="javascript:void(0)" (click)="irAReglamentoJardin()">Reglamento del jardín</a>
+                        <a routerLink="/reglamento-jardin">Reglamento del jardín</a>
                     </li>
                 </ul>
             </div>
@@ -5399,37 +6421,36 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
                     Entérate de talleres, visitas y eventos especiales.
                 </p>
                 <div class="social-links">
-                    <a href="https://www.facebook.com/JardinBotanicoBUAP" class="social-icon social-icon--fb"
-                        aria-label="Facebook">
+                    <a href="https://www.facebook.com/JardinBotanicoBUAP" target="_blank" rel="noopener noreferrer"
+                        class="social-icon social-icon--fb" aria-label="Facebook">
                         <i class="bi bi-facebook"></i>
                     </a>
-                    <a href="https://www.instagram.com/jardinbuap/" class="social-icon social-icon--ig"
-                        aria-label="Instagram">
+                    <a href="https://www.instagram.com/jardinbuap/" target="_blank" rel="noopener noreferrer"
+                        class="social-icon social-icon--ig" aria-label="Instagram">
                         <i class="bi bi-instagram"></i>
                     </a>
-                    <a href="https://www.youtube.com/@BUAPoficial" class="social-icon social-icon--yt"
-                        aria-label="YouTube">
+                    <a href="https://www.youtube.com/@BUAPoficial" target="_blank" rel="noopener noreferrer"
+                        class="social-icon social-icon--yt" aria-label="YouTube">
                         <i class="bi bi-youtube"></i>
                     </a>
-                    <a href="https://x.com/jardinbuap" class="social-icon social-icon--x" aria-label="X (Twitter)">
+                    <a href="https://x.com/jardinbuap" target="_blank" rel="noopener noreferrer"
+                        class="social-icon social-icon--x" aria-label="X (Twitter)">
                         <i class="bi bi-twitter-x"></i>
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- ============================================================
-         BOTTOM: copyright + legales
-         ============================================================ -->
+        <!-- BOTTOM: copyright + legales -->
         <div class="footer-bottom">
             <p class="footer-bottom__copy">
                 <i class="bi bi-c-circle me-1"></i>
                 {{ anioActual }} Jardín Botánico Universitario BUAP. Todos los derechos reservados.
             </p>
             <div class="legal-links">
-                <a href="#"><i class="bi bi-shield-lock-fill me-1"></i>Aviso de Privacidad</a>
+                <a routerLink="/reglamento-jardin"><i class="bi bi-file-earmark-text-fill me-1"></i>Reglamento y Políticas</a>
                 <span class="legal-links__sep" aria-hidden="true">·</span>
-                <a href="#"><i class="bi bi-file-earmark-text-fill me-1"></i>Términos y Condiciones</a>
+                <a routerLink="/centro-ayuda"><i class="bi bi-life-preserver me-1"></i>Soporte y Contacto</a>
             </div>
         </div>
 
@@ -5437,71 +6458,24 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit {
 </footer>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\shared\footer\footer.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\shared\footer\footer.ts ==========
 
-import { Component, computed, signal, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router'; 
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './footer.html',
   styleUrls: ['./footer.scss']
 })
 export class FooterComponent {
-  private router = inject(Router); // Inyectar Router
-
-  /* ---------- Navegación ---------- */
-  irAReglamentoJardin(): void {
-    this.router.navigate(['/reglamento-jardin']);
-  }
-
-  /* ---------- Estado del formulario ---------- */
-  email = '';
-  emailTouched = false;
-
-  /* ---------- Estado de envío ---------- */
-  enviando = signal(false);
-  mensajeExito = signal(false);
-
-  /* ---------- Año dinámico ---------- */
   readonly anioActual = new Date().getFullYear();
-
-  /* ---------- Validación en vivo ---------- */
-  readonly emailValido = computed(() => {
-    const value = this.email.trim();
-    if (!value) return false;
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-  });
-
-  /* ---------- Submit ---------- */
-  onSubmit(event: Event): void {
-    event.preventDefault();
-    this.emailTouched = true;
-
-    if (!this.emailValido() || this.enviando()) return;
-
-    this.enviando.set(true);
-    this.mensajeExito.set(false);
-
-    // TODO: reemplaza este setTimeout por tu llamada real al backend
-    setTimeout(() => {
-      this.enviando.set(false);
-      this.mensajeExito.set(true);
-      this.email = '';
-      this.emailTouched = false;
-
-      // Auto-oculta el mensaje después de 4s
-      setTimeout(() => this.mensajeExito.set(false), 4000);
-    }, 800);
-  }
 }
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\shared\header\header.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\shared\header\header.html ==========
 
 <!-- HEADER PRINCIPAL -->
 <header class="institucional-header">
@@ -5583,7 +6557,7 @@ export class FooterComponent {
                 </a>
             </li>
             <li>
-                <a routerLink="/reglamento" routerLinkActive="active" (click)="closeMobileMenu()">
+                <a routerLink="/reglamento-jardin" routerLinkActive="active" (click)="closeMobileMenu()">
                     <i class="bi bi-file-text"></i>
                     <span>Reglamento</span>
                     <i class="bi bi-chevron-right chevron"></i>
@@ -5605,7 +6579,7 @@ export class FooterComponent {
 </aside>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\shared\header\header.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\shared\header\header.ts ==========
 
 import { Component, HostListener, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -5658,7 +6632,7 @@ export class HeaderComponent implements OnDestroy {
 }
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\app.config.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\app.config.ts ==========
 
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
@@ -5683,205 +6657,230 @@ export const appConfig: ApplicationConfig = {
 
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\app.routes.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\app.routes.ts ==========
 
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 
-// Guardián exclusivo para el panel de Administrador
-const adminGuard: CanActivateFn = () => {
-    const router = inject(Router);
-    const token = localStorage.getItem('token');
-    const rol = localStorage.getItem('usuarioRol');
-    if (!token) {
-        return router.createUrlTree(['/login']);
-    }
-    if (rol !== 'admin' && rol !== 'administrador') {
-        return router.createUrlTree(['/colaborador/dashboard']);
+function limpiarSesion(): void {
+  localStorage.removeItem('token');
+  localStorage.removeItem('usuarioRol');
+  localStorage.removeItem('usuarioNombre');
+  localStorage.removeItem('usuarioCorreo');
+}
+
+function esTokenVigente(token: string | null): boolean {
+  if (!token) return false;
+  try {
+    const partes = token.split('.');
+    if (partes.length !== 3) return false;
+    const base64 = partes[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    if (payload.exp && Date.now() >= payload.exp * 1000) {
+      limpiarSesion();
+      return false;
     }
     return true;
+  } catch {
+    limpiarSesion();
+    return false;
+  }
+}
+
+const adminGuard: CanActivateFn = () => {
+  const router = inject(Router);
+  if (!esTokenVigente(localStorage.getItem('token'))) {
+    return router.createUrlTree(['/login']);
+  }
+  const rol = localStorage.getItem('usuarioRol');
+  if (rol !== 'admin' && rol !== 'administrador') {
+    return router.createUrlTree(['/colaborador/dashboard']);
+  }
+  return true;
 };
 
-// Guardián para el panel de Colaborador
 const colaboradorGuard: CanActivateFn = () => {
-    const router = inject(Router);
-    const token = localStorage.getItem('token');
-    if (!token) {
-        return router.createUrlTree(['/login']);
-    }
-    return true;
+  const router = inject(Router);
+  if (!esTokenVigente(localStorage.getItem('token'))) {
+    return router.createUrlTree(['/login']);
+  }
+  return true;
 };
 
 export const routes: Routes = [
-    {
-        path: 'login',
-        loadComponent: () => import('./auth/login/login').then(m => m.LoginComponent)
-    },
-    {
-        path: 'inicio',
-        loadComponent: () => import('./pages/inicio/inicio').then(m => m.InicioComponent)
-    },
-    {
-        path: 'solicitud-visita',
-        loadComponent: () => import('./reservas/solicitud-wizard/solicitud-wizard').then(m => m.SolicitudWizardComponent)
-    },
-    {
-        path: 'consultar-solicitud',
-        loadComponent: () => import('./reservas/consultar-solicitud/consultar-solicitud').then(m => m.ConsultarSolicitudComponent)
-    },
-    {
+  {
+    path: 'login',
+    loadComponent: () => import('./auth/login/login').then(m => m.LoginComponent)
+  },
+  {
+    path: 'inicio',
+    loadComponent: () => import('./pages/inicio/inicio').then(m => m.InicioComponent)
+  },
+  {
+    path: 'solicitud-visita',
+    loadComponent: () => import('./reservas/solicitud-wizard/solicitud-wizard').then(m => m.SolicitudWizardComponent)
+  },
+  {
+    path: 'consultar-solicitud',
+    loadComponent: () => import('./reservas/consultar-solicitud/consultar-solicitud').then(m => m.ConsultarSolicitudComponent)
+  },
+  {
+    path: 'recuperar-contra',
+    loadComponent: () => import('./auth/recuperar-contra/recuperar-contra').then(m => m.RecuperarContraComponent)
+  },
+  {
+    path: 'registro-colaborador',
+    loadComponent: () => import('./auth/registro-colaborador/registro-colaborador').then(m => m.RegistroColaboradorComponent)
+  },
+  {
+    path: 'encuesta-satisfaccion',
+    loadComponent: () => import('./encuestas/encuesta-satisfaccion/encuesta-satisfaccion').then(m => m.EncuestaSatisfaccionComponent)
+  },
+  {
+    path: 'reglamento-jardin',
+    loadComponent: () => import('./ayuda/reglamento-jardin/reglamento-jardin').then(m => m.ReglamentoJardinComponent)
+  },
+  {
+    path: 'preguntas-frecuentes',
+    loadComponent: () => import('./ayuda/preguntas-frecuentes/preguntas-frecuentes').then(m => m.PreguntasFrecuentesComponent)
+  },
+  {
+    path: 'centro-ayuda',
+    loadComponent: () => import('./ayuda/centro-ayuda/centro-ayuda').then(m => m.CentroAyudaComponent)
+  },
+  {
+    path: 'servicios',
+    loadComponent: () => import('./ayuda/servicios/servicios').then(m => m.Servicios)
+  },
+  {
+    path: 'nosotros',
+    loadComponent: () => import('./ayuda/nosotros/nosotros').then(m => m.Nosotros)
+  },
+  {
+    path: 'administrador',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./administrador/administrador').then(m => m.AdministradorComponent),
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./administrador/dashboard/dashboard').then(m => m.DashboardComponent)
+      },
+      {
+        path: 'colaboradores',
+        loadComponent: () => import('./administrador/gestion-colaboradores/lista-colaboradores/lista-colaboradores').then(m => m.ListaColaboradoresComponent)
+      },
+      {
+        path: 'aprobacion',
+        loadComponent: () => import('./administrador/gestion-colaboradores/aprobacion-colaboradores/aprobacion-colaboradores').then(m => m.AprobacionColaboradoresComponent)
+      },
+      {
+        path: 'solicitudes',
+        loadComponent: () => import('./administrador/monitor-solicitudes/monitor-solicitudes').then(m => m.MonitorSolicitudesComponent)
+      },
+      {
         path: 'programa-servicio',
         loadComponent: () => import('./reservas/Programa-servicio/Programa-servicio').then(m => m.ProgramaServicioComponent)
-    },
-    {
-        path: 'recuperar-contra',
-        loadComponent: () => import('./auth/recuperar-contra/recuperar-contra').then(m => m.RecuperarContraComponent)
-    },
-    {
-        path: 'registro-colaborador',
-        loadComponent: () => import('./auth/registro-colaborador/registro-colaborador').then(m => m.RegistroColaboradorComponent)
-    },
-    {
-        path: 'encuesta-satisfaccion',
-        loadComponent: () => import('./encuestas/encuesta-satisfaccion/encuesta-satisfaccion').then(m => m.EncuestaSatisfaccionComponent)
-    },
-    {
+      },
+      {
         path: 'evaluacion-servicios',
         loadComponent: () => import('./encuestas/evaluacion-servicios/evaluacion-servicios').then(m => m.EvaluacionServiciosComponent)
-    },
-    {
-        path: 'reglamento-jardin',
-        loadComponent: () => import('./ayuda/reglamento-jardin/reglamento-jardin').then(m => m.ReglamentoJardinComponent)
-    },
-    {
-        path: 'preguntas-frecuentes',
-        loadComponent: () => import('./ayuda/preguntas-frecuentes/preguntas-frecuentes').then(m => m.PreguntasFrecuentesComponent)
-    },
-    {
-        path: 'centro-ayuda',
-        loadComponent: () => import('./ayuda/centro-ayuda/centro-ayuda').then(m => m.CentroAyudaComponent)
-    },
-    {
-        path: 'servicios',
-        loadComponent: () => import('./ayuda/servicios/servicios').then(m => m.Servicios)
-    },
-    {
-        path: 'nosotros',
-        loadComponent: () => import('./ayuda/nosotros/nosotros').then(m => m.Nosotros)
-    },
-    {
-        path: 'administrador',
-        canActivate: [adminGuard],
-        loadComponent: () => import('./administrador/administrador').then(m => m.AdministradorComponent),
-        children: [
-            {
-                path: 'dashboard',
-                loadComponent: () => import('./administrador/dashboard/dashboard').then(m => m.DashboardComponent)
-            },
-            {
-                path: 'colaboradores',
-                loadComponent: () => import('./administrador/gestion-colaboradores/lista-colaboradores/lista-colaboradores').then(m => m.ListaColaboradoresComponent)
-            },
-            {
-                path: 'aprobacion',
-                loadComponent: () => import('./administrador/gestion-colaboradores/aprobacion-colaboradores/aprobacion-colaboradores').then(m => m.AprobacionColaboradoresComponent)
-            },
-            {
-                path: 'solicitudes',
-                loadComponent: () => import('./administrador/monitor-solicitudes/monitor-solicitudes').then(m => m.MonitorSolicitudesComponent)
-            },
-            {
-                path: 'programa-servicio',
-                loadComponent: () => import('./reservas/Programa-servicio/Programa-servicio').then(m => m.ProgramaServicioComponent)
-            },
-            {
-                path: 'checklists',
-                loadComponent: () => import('./colaborador/checklists/checklists').then(m => m.ChecklistsComponent)
-            },
-            {
-                path: 'checklist-visita',
-                loadComponent: () => import('./colaborador/checklist-visita/checklist-visita').then(m => m.ChecklistVisitaComponent)
-            },
-            {
-                path: 'checklist-visita-taller',
-                loadComponent: () => import('./colaborador/checklist-visita-taller/checklist-visita-taller').then(m => m.ChecklistVisitaTallerComponent)
-            },
-            {
-                path: 'checklist-visita-tematica',
-                loadComponent: () => import('./colaborador/checklist-visita-tematica/checklist-visita-tematica').then(m => m.ChecklistVisitaTematicaComponent)
-            },
-            {
-                path: 'calendario',
-                loadComponent: () => import('./administrador/calendario/calendario').then(m => m.AdministradorCalendarioComponent)
-            },
-            {
-                path: 'configuracion',
-                loadComponent: () => import('./administrador/configuracion-sistema/configuracion-sistema').then(m => m.ConfiguracionSistemaComponent)
-            },
-            {
-                path: '',
-                redirectTo: '/administrador/dashboard',
-                pathMatch: 'full'
-            }
-        ]
-    },
-    {
-        path: 'colaborador',
-        canActivate: [colaboradorGuard],
-        loadComponent: () => import('./colaborador/colaborador').then(m => m.ColaboradorComponent),
-        children: [
-            {
-                path: 'dashboard',
-                loadComponent: () => import('./colaborador/dashboard/dashboard').then(m => m.Dashboard)
-            },
-            {
-                path: 'solicitudes',
-                loadComponent: () => import('./colaborador/monitor-solicitudes/monitor-solicitudes').then(m => m.MonitorSolicitudes)
-            },
-            {
-                path: 'checklists',
-                loadComponent: () => import('./colaborador/checklists/checklists').then(m => m.ChecklistsComponent)
-            },
-            {
-                path: 'checklist-visita',
-                loadComponent: () => import('./colaborador/checklist-visita/checklist-visita').then(m => m.ChecklistVisitaComponent)
-            },
-            {
-                path: 'checklist-visita-taller',
-                loadComponent: () => import('./colaborador/checklist-visita-taller/checklist-visita-taller').then(m => m.ChecklistVisitaTallerComponent)
-            },
-            {
-                path: 'checklist-visita-tematica',
-                loadComponent: () => import('./colaborador/checklist-visita-tematica/checklist-visita-tematica').then(m => m.ChecklistVisitaTematicaComponent)
-            },
-            {
-                path: 'instalaciones',
-                loadComponent: () => import('./colaborador/instalaciones/instalaciones').then(m => m.Instalaciones)
-            },
-            {
-                path: 'calendario',
-                loadComponent: () => import('./colaborador/calendario/calendario').then(m => m.Calendario)
-            },
-            {
-                path: '',
-                redirectTo: '/colaborador/dashboard',
-                pathMatch: 'full'
-            }
-        ]
-    },
-    {
+      },
+      {
+        path: 'instalaciones',
+        loadComponent: () => import('./colaborador/instalaciones/instalaciones').then(m => m.Instalaciones)
+      },
+      {
+        path: 'checklists',
+        loadComponent: () => import('./colaborador/checklists/checklists').then(m => m.ChecklistsComponent)
+      },
+      {
+        path: 'checklist-visita',
+        loadComponent: () => import('./colaborador/checklist-visita/checklist-visita').then(m => m.ChecklistVisitaComponent)
+      },
+      {
+        path: 'checklist-visita-taller',
+        loadComponent: () => import('./colaborador/checklist-visita-taller/checklist-visita-taller').then(m => m.ChecklistVisitaTallerComponent)
+      },
+      {
+        path: 'checklist-visita-tematica',
+        loadComponent: () => import('./colaborador/checklist-visita-tematica/checklist-visita-tematica').then(m => m.ChecklistVisitaTematicaComponent)
+      },
+      {
+        path: 'calendario',
+        loadComponent: () => import('./administrador/calendario/calendario').then(m => m.AdministradorCalendarioComponent)
+      },
+      {
+        path: 'configuracion',
+        loadComponent: () => import('./administrador/configuracion-sistema/configuracion-sistema').then(m => m.ConfiguracionSistemaComponent)
+      },
+      {
         path: '',
-        redirectTo: '/inicio',
+        redirectTo: '/administrador/dashboard',
         pathMatch: 'full'
-    },
-    {
-        path: '**',
-        redirectTo: '/inicio'
-    }
+      }
+    ]
+  },
+  {
+    path: 'colaborador',
+    canActivate: [colaboradorGuard],
+    loadComponent: () => import('./colaborador/colaborador').then(m => m.ColaboradorComponent),
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./colaborador/dashboard/dashboard').then(m => m.Dashboard)
+      },
+      {
+        path: 'solicitudes',
+        loadComponent: () => import('./colaborador/monitor-solicitudes/monitor-solicitudes').then(m => m.MonitorSolicitudes)
+      },
+      {
+        path: 'evaluacion-servicios',
+        loadComponent: () => import('./encuestas/evaluacion-servicios/evaluacion-servicios').then(m => m.EvaluacionServiciosComponent)
+      },
+      {
+        path: 'checklists',
+        loadComponent: () => import('./colaborador/checklists/checklists').then(m => m.ChecklistsComponent)
+      },
+      {
+        path: 'checklist-visita',
+        loadComponent: () => import('./colaborador/checklist-visita/checklist-visita').then(m => m.ChecklistVisitaComponent)
+      },
+      {
+        path: 'checklist-visita-taller',
+        loadComponent: () => import('./colaborador/checklist-visita-taller/checklist-visita-taller').then(m => m.ChecklistVisitaTallerComponent)
+      },
+      {
+        path: 'checklist-visita-tematica',
+        loadComponent: () => import('./colaborador/checklist-visita-tematica/checklist-visita-tematica').then(m => m.ChecklistVisitaTematicaComponent)
+      },
+      {
+        path: 'instalaciones',
+        loadComponent: () => import('./colaborador/instalaciones/instalaciones').then(m => m.Instalaciones)
+      },
+      {
+        path: 'calendario',
+        loadComponent: () => import('./colaborador/calendario/calendario').then(m => m.Calendario)
+      },
+      {
+        path: '',
+        redirectTo: '/colaborador/dashboard',
+        pathMatch: 'full'
+      }
+    ]
+  },
+  {
+    path: '',
+    redirectTo: '/inicio',
+    pathMatch: 'full'
+  },
+  {
+    path: '**',
+    redirectTo: '/inicio'
+  }
 ];
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\app.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\app.ts ==========
 
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
@@ -5898,35 +6897,46 @@ export class App {
 
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\auth.interceptor.ts ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\auth.interceptor.ts ==========
 
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  // 1. Buscamos si tenemos una llave guardada
+  const router = inject(Router);
   const token = localStorage.getItem('token');
 
-  // 2. Si hay llave, clonamos la petición y se la pegamos en la cabecera
-  if (token) {
-    const peticionClonada = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-    return next(peticionClonada);
-  }
+  const peticion = token
+    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : req;
 
-  // 3. Si no hay llave (ej. estamos en el login), la dejamos pasar normal
-  return next(req);
+  return next(peticion).pipe(
+    catchError((err: unknown) => {
+      if (
+        err instanceof HttpErrorResponse &&
+        err.status === 401 &&
+        !req.url.includes('/api/login')
+      ) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuarioRol');
+        localStorage.removeItem('usuarioNombre');
+        localStorage.removeItem('usuarioCorreo');
+        router.navigate(['/login']);
+      }
+      return throwError(() => err);
+    })
+  );
 };
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\src\app\app.html ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\app.html ==========
 
 <router-outlet></router-outlet>
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\package.json ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\package.json ==========
 
 {
   "name": "frontend-sistema-jb",
@@ -5964,6 +6974,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     "flatpickr": "^4.6.13",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
+    "qrcode": "^1.5.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
@@ -5974,6 +6985,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     "@angular/compiler-cli": "^20.3.0",
     "@types/flatpickr": "^3.0.2",
     "@types/jasmine": "~5.1.0",
+    "@types/qrcode": "^1.5.6",
     "jasmine-core": "~5.9.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
@@ -5986,7 +6998,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
 
 
-========== ARCHIVO: C:\Users\eduar\OneDrive\Documentos\Servicio\Frontend_JB\angular.json ==========
+========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\angular.json ==========
 
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",

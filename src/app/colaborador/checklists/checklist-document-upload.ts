@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnChanges, OnDestroy, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  HostListener,
+  inject,
+  input,
+  OnChanges,
+  OnDestroy,
+  signal
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -65,6 +75,7 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
 
   // Estado del modal de envío de correo
   readonly mostrarModalCorreo = signal(false);
+  readonly cargandoContactos = signal(false);
   readonly contactosDirectorio = signal<ContactoDirectorio[]>([]);
   readonly destinatariosSeleccionados = signal<string[]>([]);
   readonly correoExtra = signal('');
@@ -74,9 +85,25 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
   readonly errorCorreo = signal('');
   readonly historialPaso = signal<HistorialEnvio[]>([]);
 
+  readonly totalDestinatarios = computed(() => {
+    const extras = this.correoExtra()
+      .replace(/;/g, ',')
+      .split(',')
+      .map(c => c.trim())
+      .filter(c => c.includes('@'));
+    return new Set([...this.destinatariosSeleccionados(), ...extras]).size;
+  });
+
   private storedRecords: StoredChecklistDocument[] = [];
   private objectUrls: string[] = [];
   private loadRevision = 0;
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.mostrarModalCorreo()) {
+      this.cerrarModalCorreo();
+    }
+  }
 
   ngOnChanges(): void {
     void this.loadDocuments();
@@ -134,9 +161,11 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
     this.asuntoCorreo.set(plantilla.asunto);
     this.mensajeCorreo.set(plantilla.mensaje);
     this.mostrarModalCorreo.set(true);
+    this.cargandoContactos.set(true);
 
     this.http.get<ContactoDirectorio[]>('/api/directorio?solo_activos=true').subscribe({
       next: (contactos) => {
+        this.cargandoContactos.set(false);
         this.contactosDirectorio.set(contactos);
         const sugeridos = contactos
           .filter(c => plantilla.areas.includes(c.area))
@@ -144,12 +173,14 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
         this.destinatariosSeleccionados.set(Array.from(new Set(sugeridos)));
       },
       error: () => {
+        this.cargandoContactos.set(false);
         this.contactosDirectorio.set([]);
       }
     });
   }
 
   cerrarModalCorreo(): void {
+    if (this.enviandoCorreo()) return;
     this.mostrarModalCorreo.set(false);
     this.errorCorreo.set('');
   }
@@ -160,6 +191,7 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
         ? Array.from(new Set([...lista, correo]))
         : lista.filter(c => c !== correo)
     );
+    this.errorCorreo.set('');
   }
 
   enviarPorCorreo(): void {
