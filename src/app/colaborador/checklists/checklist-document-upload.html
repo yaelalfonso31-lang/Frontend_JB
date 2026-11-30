@@ -91,40 +91,57 @@
 
 @if (mostrarModalCorreo()) {
 <div class="mail-modal-backdrop" (click)="cerrarModalCorreo()" role="dialog" aria-modal="true"
-  aria-label="Enviar documento por correo">
+  aria-labelledby="mailModalTitle">
   <div class="mail-modal-card" (click)="$event.stopPropagation()">
 
     <!-- Encabezado institucional -->
     <div class="mail-modal-header">
       <div class="mail-header-title">
-        <span class="mail-header-icon">
-          <i class="bi bi-envelope-arrow-up-fill" aria-hidden="true"></i>
+        <span class="mail-header-icon" aria-hidden="true">
+          <i class="bi bi-envelope-paper-fill"></i>
         </span>
-        <div>
+        <div class="mail-header-text">
           <span class="mail-folio-pill">
             <i class="bi bi-upc-scan" aria-hidden="true"></i> Folio: {{ folio() || 'Sin asignar' }}
           </span>
-          <h4>Enviar documento por correo</h4>
+          <h4 id="mailModalTitle">Enviar documento por correo</h4>
         </div>
       </div>
-      <button type="button" class="mail-close-btn" [disabled]="enviandoCorreo()" (click)="cerrarModalCorreo()"
-        aria-label="Cerrar">
-        <i class="bi bi-x-lg" aria-hidden="true"></i>
-      </button>
+      <div class="mail-header-actions">
+        <span class="mail-header-counter" [class.has-selection]="totalDestinatarios() > 0">
+          <i class="bi bi-people-fill" aria-hidden="true"></i>
+          {{ totalDestinatarios() }} destinatario(s)
+        </span>
+        <button type="button" class="mail-close-btn" [disabled]="enviandoCorreo()" (click)="cerrarModalCorreo()"
+          aria-label="Cerrar">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
 
     <!-- Cuerpo con scroll interno controlado -->
     <div class="mail-modal-body">
-      <!-- Destinatarios del directorio -->
-      <div class="mail-field">
-        <div class="mail-field-label-row">
-          <label>
-            <i class="bi bi-people-fill" aria-hidden="true"></i>
-            Destinatarios del directorio institucional
-          </label>
-          <span class="mail-selected-badge" [class.has-selection]="totalDestinatarios() > 0">
-            {{ totalDestinatarios() }} seleccionado(s)
-          </span>
+
+      <!-- PASO 1: Destinatarios -->
+      <section class="mail-step" aria-labelledby="paso1Label">
+        <div class="mail-step-head">
+          <span class="mail-step-num" aria-hidden="true">1</span>
+          <div class="mail-step-title">
+            <h5 id="paso1Label">Destinatarios del directorio</h5>
+            <p>Selecciona a quién se enviará este documento.</p>
+          </div>
+          <div class="mail-contacts-toolbar">
+            @if (tieneSugeridos()) {
+            <button type="button" class="btn-chip-action btn-chip-suggested" (click)="seleccionarSugeridos()">
+              <i class="bi bi-stars" aria-hidden="true"></i> Sugeridos
+            </button>
+            }
+            @if (contactosSeleccionadosIds().length > 0) {
+            <button type="button" class="btn-chip-action btn-chip-clear" (click)="limpiarDestinatarios()">
+              <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar
+            </button>
+            }
+          </div>
         </div>
 
         @if (cargandoContactos()) {
@@ -135,14 +152,19 @@
         } @else if (contactosDirectorio().length > 0) {
         <div class="mail-contacts-grid">
           @for (contacto of contactosDirectorio(); track contacto.id) {
-          <label class="mail-contact-chip" [class.checked]="destinatariosSeleccionados().includes(contacto.correo)">
-            <input type="checkbox" [checked]="destinatariosSeleccionados().includes(contacto.correo)"
-              (change)="toggleDestinatario(contacto.correo, $any($event.target).checked)" />
+          <label class="mail-contact-chip" [class.checked]="esContactoSeleccionado(contacto.id)">
+            <input type="checkbox" [checked]="esContactoSeleccionado(contacto.id)"
+              (change)="toggleDestinatario(contacto.id, $any($event.target).checked)" />
             <span class="chip-check-box" aria-hidden="true">
               <i class="bi bi-check-lg"></i>
             </span>
             <div class="chip-info">
-              <strong>{{ contacto.nombre }}</strong>
+              <div class="chip-name-row">
+                <strong>{{ contacto.nombre }}</strong>
+                @if (esAreaSugerida(contacto.area)) {
+                <span class="chip-suggested-tag">Sugerido</span>
+                }
+              </div>
               <span class="chip-area">{{ etiquetaArea(contacto.area) }}</span>
               <small>{{ contacto.correo }}</small>
             </div>
@@ -155,68 +177,91 @@
           <span>No hay contactos activos en el directorio. Escribe los correos manualmente abajo.</span>
         </div>
         }
-      </div>
+      </section>
 
-      <!-- Correos extra y Asunto -->
-      <div class="mail-fields-row">
-        <div class="mail-field">
-          <label [for]="'correoExtra-' + stepId()">
-            <i class="bi bi-at" aria-hidden="true"></i>
-            Correo(s) adicional(es)
-          </label>
-          <input [id]="'correoExtra-' + stepId()" type="text" placeholder="profesor@escuela.mx, otro@correo.buap.mx"
-            [ngModel]="correoExtra()" (ngModelChange)="correoExtra.set($event); errorCorreo.set('')" />
-          <small class="field-hint">Separa varios correos con coma.</small>
+      <!-- PASO 2: Detalles del correo -->
+      <section class="mail-step" aria-labelledby="paso2Label">
+        <div class="mail-step-head">
+          <span class="mail-step-num" aria-hidden="true">2</span>
+          <div class="mail-step-title">
+            <h5 id="paso2Label">Detalles del correo</h5>
+            <p>Asunto y mensaje que recibirán los destinatarios.</p>
+          </div>
+        </div>
+
+        <div class="mail-fields-row">
+          <div class="mail-field">
+            <label [for]="'correoExtra-' + stepId()">
+              <i class="bi bi-at" aria-hidden="true"></i>
+              Correo(s) adicional(es)
+            </label>
+            <input [id]="'correoExtra-' + stepId()" type="text" placeholder="profesor@escuela.mx, otro@correo.buap.mx"
+              [ngModel]="correoExtra()" [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="correoExtra.set($event); errorCorreo.set('')" />
+            <small class="field-hint">Separa varios correos con coma.</small>
+          </div>
+
+          <div class="mail-field">
+            <label [for]="'asuntoCorreo-' + stepId()">
+              <i class="bi bi-chat-square-text-fill" aria-hidden="true"></i>
+              Asunto <span class="required-mark">*</span>
+            </label>
+            <input [id]="'asuntoCorreo-' + stepId()" type="text" placeholder="Asunto del correo"
+              [ngModel]="asuntoCorreo()" [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="asuntoCorreo.set($event); errorCorreo.set('')" />
+          </div>
         </div>
 
         <div class="mail-field">
-          <label [for]="'asuntoCorreo-' + stepId()">
-            <i class="bi bi-chat-square-text-fill" aria-hidden="true"></i>
-            Asunto *
+          <label [for]="'mensajeCorreo-' + stepId()">
+            <i class="bi bi-card-text" aria-hidden="true"></i>
+            Mensaje <span class="required-mark">*</span>
           </label>
-          <input [id]="'asuntoCorreo-' + stepId()" type="text" placeholder="Asunto del correo"
-            [ngModel]="asuntoCorreo()" (ngModelChange)="asuntoCorreo.set($event); errorCorreo.set('')" />
+          <textarea [id]="'mensajeCorreo-' + stepId()" rows="4" placeholder="Escribe el cuerpo del correo..."
+            [ngModel]="mensajeCorreo()" [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="mensajeCorreo.set($event); errorCorreo.set('')"></textarea>
         </div>
-      </div>
+      </section>
 
-      <!-- Mensaje -->
-      <div class="mail-field">
-        <label [for]="'mensajeCorreo-' + stepId()">
-          <i class="bi bi-card-text" aria-hidden="true"></i>
-          Mensaje *
-        </label>
-        <textarea [id]="'mensajeCorreo-' + stepId()" rows="4" placeholder="Escribe el cuerpo del correo..."
-          [ngModel]="mensajeCorreo()" (ngModelChange)="mensajeCorreo.set($event); errorCorreo.set('')"></textarea>
-      </div>
+      <!-- PASO 3: Adjuntos -->
+      <section class="mail-step" aria-labelledby="paso3Label">
+        <div class="mail-step-head">
+          <span class="mail-step-num" aria-hidden="true">3</span>
+          <div class="mail-step-title">
+            <h5 id="paso3Label">Archivos adjuntos</h5>
+            <p>Se adjuntarán hasta 5 archivos de este paso.</p>
+          </div>
+        </div>
 
-      <!-- Resumen de adjuntos -->
-      <div class="mail-attachments-summary" [class.no-files]="documents().length === 0">
-        <div class="attachments-title">
-          <i class="bi bi-paperclip" aria-hidden="true"></i>
-          @if (documents().length > 0) {
-          <span>
-            Se adjuntarán <strong>{{ documents().length > 5 ? 5 : documents().length }}</strong> archivo(s) de este paso
-            @if (documents().length > 5) {
-            <small>(máximo 5 archivos por correo)</small>
+        <div class="mail-attachments-summary" [class.no-files]="documents().length === 0">
+          <div class="attachments-title">
+            <i class="bi bi-paperclip" aria-hidden="true"></i>
+            @if (documents().length > 0) {
+            <span>
+              Se adjuntarán <strong>{{ documents().length > 5 ? 5 : documents().length }}</strong> archivo(s)
+              @if (documents().length > 5) {
+              <small>(máximo 5 archivos por correo)</small>
+              }
+            </span>
+            } @else {
+            <span>No hay archivos adjuntos en este paso (se enviará únicamente el texto del correo).</span>
             }
-          </span>
-          } @else {
-          <span>No hay archivos adjuntos en este paso (se enviará únicamente el texto del correo).</span>
-          }
-        </div>
+          </div>
 
-        @if (documents().length > 0) {
-        <div class="attachments-chips">
-          @for (doc of documents().slice(0, 5); track doc.id) {
-          <span class="attachment-pill" [title]="doc.name">
-            <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i>
-            <span class="attachment-name">{{ doc.name }}</span>
-            <small>{{ formatSize(doc.size) }}</small>
-          </span>
+          @if (documents().length > 0) {
+          <div class="attachments-chips">
+            @for (doc of documents().slice(0, 5); track doc.id) {
+            <span class="attachment-pill" [title]="doc.name">
+              <i [class]="doc.name.toLowerCase().endsWith('.pdf') ? 'bi bi-file-earmark-pdf-fill' : 'bi bi-file-earmark-image-fill'"
+                aria-hidden="true"></i>
+              <span class="attachment-name">{{ doc.name }}</span>
+              <small>{{ formatSize(doc.size) }}</small>
+            </span>
+            }
+          </div>
           }
         </div>
-        }
-      </div>
+      </section>
 
       @if (errorCorreo()) {
       <div class="mail-error-banner" role="alert">
@@ -237,7 +282,7 @@
         <span>Enviando correo...</span>
         } @else {
         <i class="bi bi-send-check-fill" aria-hidden="true"></i>
-        <span>Confirmar y Enviar</span>
+        <span>Confirmar y enviar</span>
         }
       </button>
     </div>

@@ -77,7 +77,8 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
   readonly mostrarModalCorreo = signal(false);
   readonly cargandoContactos = signal(false);
   readonly contactosDirectorio = signal<ContactoDirectorio[]>([]);
-  readonly destinatariosSeleccionados = signal<string[]>([]);
+  readonly contactosSeleccionadosIds = signal<number[]>([]);
+  readonly areasSugeridas = signal<string[]>([]);
   readonly correoExtra = signal('');
   readonly asuntoCorreo = signal('');
   readonly mensajeCorreo = signal('');
@@ -85,14 +86,23 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
   readonly errorCorreo = signal('');
   readonly historialPaso = signal<HistorialEnvio[]>([]);
 
-  readonly totalDestinatarios = computed(() => {
-    const extras = this.correoExtra()
-      .replace(/;/g, ',')
-      .split(',')
-      .map(c => c.trim())
-      .filter(c => c.includes('@'));
-    return new Set([...this.destinatariosSeleccionados(), ...extras]).size;
+  readonly correosDirectorioSeleccionados = computed(() => {
+    const ids = new Set(this.contactosSeleccionadosIds());
+    const correos = this.contactosDirectorio()
+      .filter(c => ids.has(c.id))
+      .map(c => c.correo.trim())
+      .filter(Boolean);
+    return Array.from(new Set(correos));
   });
+
+  readonly totalDestinatarios = computed(() => {
+    const extras = this.parsearCorreosExtra();
+    return new Set([...this.correosDirectorioSeleccionados(), ...extras]).size;
+  });
+
+  readonly tieneSugeridos = computed(() =>
+    this.contactosDirectorio().some(c => this.areasSugeridas().includes(c.area))
+  );
 
   private storedRecords: StoredChecklistDocument[] = [];
   private objectUrls: string[] = [];
@@ -156,8 +166,11 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
     if (this.disabled()) return;
     this.errorCorreo.set('');
     this.correoExtra.set('');
+    // Inicia sin contactos seleccionados para que el usuario elija solo los necesarios
+    this.contactosSeleccionadosIds.set([]);
 
     const plantilla = this.plantillaPorPaso(this.stepId(), this.folio());
+    this.areasSugeridas.set(plantilla.areas);
     this.asuntoCorreo.set(plantilla.asunto);
     this.mensajeCorreo.set(plantilla.mensaje);
     this.mostrarModalCorreo.set(true);
@@ -167,10 +180,6 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
       next: (contactos) => {
         this.cargandoContactos.set(false);
         this.contactosDirectorio.set(contactos);
-        const sugeridos = contactos
-          .filter(c => plantilla.areas.includes(c.area))
-          .map(c => c.correo);
-        this.destinatariosSeleccionados.set(Array.from(new Set(sugeridos)));
       },
       error: () => {
         this.cargandoContactos.set(false);
@@ -185,25 +194,42 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
     this.errorCorreo.set('');
   }
 
-  toggleDestinatario(correo: string, checked: boolean): void {
-    this.destinatariosSeleccionados.update(lista =>
+  esContactoSeleccionado(contactoId: number): boolean {
+    return this.contactosSeleccionadosIds().includes(contactoId);
+  }
+
+  esAreaSugerida(area: string): boolean {
+    return this.areasSugeridas().includes(area);
+  }
+
+  toggleDestinatario(contactoId: number, checked: boolean): void {
+    this.contactosSeleccionadosIds.update(lista =>
       checked
-        ? Array.from(new Set([...lista, correo]))
-        : lista.filter(c => c !== correo)
+        ? Array.from(new Set([...lista, contactoId]))
+        : lista.filter(id => id !== contactoId)
     );
     this.errorCorreo.set('');
   }
 
-  enviarPorCorreo(): void {
+  seleccionarSugeridos(): void {
+    const sugeridosIds = this.contactosDirectorio()
+      .filter(c => this.areasSugeridas().includes(c.area))
+      .map(c => c.id);
+    this.contactosSeleccionadosIds.set(sugeridosIds);
+    this.errorCorreo.set('');
+  }
+
+  limpiarDestinatarios(): void {
+    this.contactosSeleccionadosIds.set([]);
+    this.errorCorreo.set('');
+  }
+
+  async enviarPorCorreo(): Promise<void> {
     if (this.enviandoCorreo()) return;
 
-    const extras = this.correoExtra()
-      .replace(/;/g, ',')
-      .split(',')
-      .map(c => c.trim())
-      .filter(c => c.includes('@'));
-
-    const destinatarios = Array.from(new Set([...this.destinatariosSeleccionados(), ...extras]));
+    const destinatarios = Array.from(
+      new Set([...this.correosDirectorioSeleccionados(), ...this.parsearCorreosExtra()])
+    );
 
     if (destinatarios.length === 0) {
       this.errorCorreo.set('Selecciona al menos un contacto del directorio o escribe un correo válido.');
@@ -215,15 +241,32 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
       return;
     }
 
+    // Asegura tener los registros más recientes desde IndexedDB antes de armar el FormData
+    let registros = this.storedRecords;
+    if (registros.length === 0 && this.documents().length > 0) {
+      try {
+        registros = await this.documentService.list(this.scope());
+        this.storedRecords = registros;
+      } catch {
+        registros = [];
+      }
+    }
+
     const formData = new FormData();
     formData.append('destinatarios', JSON.stringify(destinatarios));
     formData.append('asunto', this.asuntoCorreo().trim());
     formData.append('mensaje', this.mensajeCorreo().trim());
-    formData.append('folio', this.folio());
-    formData.append('paso_id', this.stepId());
+    formData.append('folio', this.folio().trim() || 'SIN-FOLIO');
+    formData.append('paso_id', this.stepId().trim() || 'general');
 
-    for (const rec of this.storedRecords.slice(0, 5)) {
-      formData.append('archivos', rec.blob, rec.name);
+    for (const rec of registros.slice(0, 5)) {
+      if (!rec.blob || rec.blob.size === 0) continue;
+      const archivoLimpio = new File(
+        [rec.blob],
+        rec.name,
+        { type: rec.type || rec.blob.type || 'application/octet-stream' }
+      );
+      formData.append('archivos', archivoLimpio, archivoLimpio.name);
     }
 
     this.enviandoCorreo.set(true);
@@ -238,7 +281,8 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
       },
       error: (err) => {
         this.enviandoCorreo.set(false);
-        this.errorCorreo.set(err?.error?.detail || 'No se pudo enviar el correo. Verifica la configuración SMTP.');
+        console.error('Error al enviar correo del checklist:', err?.error || err);
+        this.errorCorreo.set(this.formatearErrorBackend(err));
       }
     });
   }
@@ -261,6 +305,29 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
       otro: 'Otro'
     };
     return mapa[area] || area;
+  }
+
+  private parsearCorreosExtra(): string[] {
+    return this.correoExtra()
+      .replace(/;/g, ',')
+      .split(',')
+      .map(c => c.trim())
+      .filter(c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c));
+  }
+
+  private formatearErrorBackend(err: any): string {
+    const detail = err?.error?.detail;
+    if (typeof detail === 'string' && detail.trim()) {
+      return detail;
+    }
+    if (Array.isArray(detail) && detail.length > 0) {
+      const mensajes = detail.map((item: any) => {
+        const campo = Array.isArray(item?.loc) ? item.loc.slice(1).join('.') : 'datos';
+        return `${campo}: ${item?.msg || 'formato inválido'}`;
+      });
+      return `Error de validación (422) — ${mensajes.join(' | ')}`;
+    }
+    return 'No se pudo enviar el correo. Verifica la configuración del servidor y los adjuntos.';
   }
 
   private cargarHistorialPaso(): void {
