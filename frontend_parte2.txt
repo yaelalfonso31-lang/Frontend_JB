@@ -3050,7 +3050,7 @@ export class ProgramaServicioComponent implements OnInit {
         ENCABEZADO
         ============================================================ -->
         <header class="encabezado-institucional">
-            <span class="step-badge">Paso {{ pasoActual() }}</span>
+            <span class="step-badge">{{ pasoActual() }}</span>
             <h1>
                 @switch (pasoActual()) {
                 @case (1) { FORMATO SOLICITUD SERVICIOS EDUCATIVOS }
@@ -3077,33 +3077,34 @@ export class ProgramaServicioComponent implements OnInit {
                     <div class="section-title">
                         <div class="d-flex align-items-center">
                             <span class="step-badge"><i class="bi bi-building"></i></span>
-                            <span class="ms-3">Datos de la Institución</span>
+                            <span class="ms-3">Datos de la Institución u Organización</span>
                         </div>
                     </div>
 
                     <div class="mb-4">
                         <label for="escuela" class="form-label">
-                            <i class="bi bi-mortarboard me-1"></i> Nombre de la Escuela *
+                            <i class="bi bi-mortarboard me-1"></i> Nombre de la Institución u Organización *
                         </label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-bank"></i></span>
                             <input type="text" class="form-control" id="escuela" formControlName="escuela"
-                                placeholder="Ejemplo: Escuela Secundaria Técnica No. 1"
+                                placeholder="Ejemplo: Escuela o Organización"
                                 [class.is-invalid]="solicitudForm.controls.escuela.invalid && solicitudForm.controls.escuela.touched">
                         </div>
                         @if (solicitudForm.controls.escuela.invalid && solicitudForm.controls.escuela.touched) {
                         <div class="field-error">
                             <i class="bi bi-exclamation-circle-fill me-1"></i>
-                            @if (solicitudForm.controls.escuela.errors?.['required']) { El nombre de la escuela es
+                            @if (solicitudForm.controls.escuela.errors?.['required']) { El nombre de la institución u
+                            organización es
                             obligatorio. }
                             @else if (solicitudForm.controls.escuela.errors?.['minlength']) { Mínimo 3 caracteres. }
-                            @else { Ingresa un nombre de escuela válido. }
+                            @else { Ingresa un nombre de institución u organización válido. }
                         </div>
                         }
                     </div>
 
                     <label class="form-label mb-3">
-                        <i class="bi bi-geo-alt me-1"></i> Dirección de la Escuela *
+                        <i class="bi bi-geo-alt me-1"></i> Dirección de la Institución u Organización *
                     </label>
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -3135,7 +3136,8 @@ export class ProgramaServicioComponent implements OnInit {
                                 placeholder="N° Int. (Opcional)"
                                 [class.is-invalid]="solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched">
                             @if (solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Formato de N° interior inválido.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Formato de N°
+                                interior inválido.</div>
                             }
                         </div>
                         <div class="col-md-5">
@@ -3154,7 +3156,8 @@ export class ProgramaServicioComponent implements OnInit {
                                     [class.is-invalid]="solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched">
                             </div>
                             @if (solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Código postal de 5 dígitos obligatorio.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Código postal de
+                                5 dígitos obligatorio.</div>
                             }
                         </div>
                         <div class="col-md-4">
@@ -3332,14 +3335,6 @@ export class ProgramaServicioComponent implements OnInit {
                         </div>
                     </div>
 
-                    <div class="alert alert-success d-flex align-items-center border-0 shadow-sm mb-4" role="alert">
-                        <i class="bi bi-info-circle-fill fs-4 me-3"></i>
-                        <div>
-                            <strong>Nota importante:</strong> El cupo mínimo es de 10 personas y máximo de 60 por día.
-                            Los docentes acompañantes no pagan. El anticipo obligatorio es del 50%.
-                        </div>
-                    </div>
-
                     <div class="mb-5">
                         <label class="form-label mb-3">
                             <i class="bi bi-flower1 me-1"></i> Seleccione la Visita y/o Talleres *
@@ -3395,7 +3390,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Visita Guiada</h6>
                                                             <span class="badge bg-success rounded-pill">$30.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3444,7 +3439,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Visita Temática</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3512,7 +3507,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             <h6 class="mb-0 fw-bold">Conociendo y conservando el medio
                                                                 ambiente</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3558,7 +3553,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Crea tu herbario</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3604,7 +3599,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">De fósiles y plantas</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3649,7 +3644,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">El detective botánico</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3696,7 +3691,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Horticultura</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3741,7 +3736,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Insectos</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3787,7 +3782,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Lombricomposta</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3834,7 +3829,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Terrarios (un mini jardín)</h6>
                                                             <span class="badge bg-success rounded-pill">$145.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3895,7 +3890,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Colecta de plantas</h6>
                                                             <span class="badge bg-success rounded-pill">$190.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -3941,7 +3936,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Plantas medicinales</h6>
                                                             <span class="badge bg-success rounded-pill">$190.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -4034,10 +4029,12 @@ export class ProgramaServicioComponent implements OnInit {
                                 formControlName="estudiantes_grupo" min="1" step="1" (keydown)="evitarNegativos($event)"
                                 (input)="sanitizarPositivo('estudiantes_grupo', 1)"
                                 [class.is-invalid]="solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched">
-                            @if (solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched) {
+                            @if (solicitudForm.controls.estudiantes_grupo.invalid &&
+                            solicitudForm.controls.estudiantes_grupo.touched) {
                             <div class="field-error text-center">
                                 <i class="bi bi-exclamation-circle-fill me-1"></i>
-                                @if (solicitudForm.controls.estudiantes_grupo.errors?.['max']) { Máximo 60 alumnos por grupo. }
+                                @if (solicitudForm.controls.estudiantes_grupo.errors?.['max']) { Máximo 60 alumnos por
+                                grupo. }
                                 @else { Mínimo 10 alumnos por grupo. }
                             </div>
                             }

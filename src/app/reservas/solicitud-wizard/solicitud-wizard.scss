@@ -1098,3 +1098,45 @@ label[for="monto_anticipo"] i {
         flex-shrink: 0;
     }
 }
+
+.suboptions-box {
+    background-color: #f4f9f5;
+    border: 1px dashed var(--secondary-green);
+    margin-left: 1.5rem;
+
+    .suboption-item {
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+
+        &:hover {
+            border-color: var(--primary-green) !important;
+            background-color: var(--light-green) !important;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .suboptions-box {
+        margin-left: 0;
+    }
+}
+
+.grupos-detalle-box {
+    background-color: #f8f9fa;
+    padding: 1.25rem;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-green);
+
+    .grupo-row {
+        background-color: #ffffff;
+        border: 1px solid #e3e8e5;
+        margin-left: 0;
+        margin-right: 0;
+        transition: border-color 0.2s ease;
+
+        &:hover {
+            border-color: var(--secondary-green);
+        }
+    }
+}

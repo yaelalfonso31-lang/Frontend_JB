@@ -7658,25 +7658,25 @@ export class ChecklistVisitaTematicaComponent implements OnInit {
       <i class="bi bi-paperclip" aria-hidden="true"></i>
       Evidencia y envÃ­o de documento
     </strong>
+
     <div class="upload-heading-actions">
       <span class="optional-badge">
-        <i class="bi bi-info-circle" aria-hidden="true"></i> PDF / JPG / PNG
+        <i class="bi bi-file-earmark-check" aria-hidden="true"></i> PDF / JPG / PNG
       </span>
-      <button
-        type="button"
-        class="btn-send-mail"
-        [disabled]="disabled()"
-        (click)="abrirModalCorreo()"
-        title="Enviar correo con los archivos adjuntos de este paso"
-      >
+      <button type="button" class="btn-send-mail" [disabled]="disabled()" (click)="abrirModalCorreo()"
+        title="Enviar correo con los archivos adjuntos de este paso">
         <i class="bi bi-send-fill" aria-hidden="true"></i>
-        Enviar por correo
+        <span>Enviar por correo</span>
+        @if (documents().length > 0) {
+        <span class="mail-count-pill">{{ documents().length }}</span>
+        }
       </button>
     </div>
   </div>
 
   <p class="upload-help">
-    Adjunta el documento firmado, sellado o autorizado (<strong>PDF, JPG o PNG</strong>; mÃ¡ximo 10 MB por archivo) y envÃ­alo al Ã¡rea correspondiente.
+    Adjunta el documento firmado, sellado o autorizado (<strong>PDF, JPG o PNG</strong>; mÃ¡x. 10 MB por archivo) y
+    envÃ­alo al Ã¡rea correspondiente.
   </p>
 
   <label class="upload-control">
@@ -7717,11 +7717,17 @@ export class ChecklistVisitaTematicaComponent implements OnInit {
   @if (historialPaso().length > 0) {
   <div class="mail-history-badge">
     <i class="bi bi-envelope-check-fill" aria-hidden="true"></i>
-    <span>
-      Ãšltimo envÃ­o a <strong>{{ historialPaso()[0].destinatarios }}</strong>
-      ({{ historialPaso()[0].fecha_envio }})
-      @if (historialPaso()[0].adjuntos) { Â· Adjunto: {{ historialPaso()[0].adjuntos }} }
-    </span>
+    <div>
+      <span>
+        Ãšltimo envÃ­o a <strong>{{ historialPaso()[0].destinatarios }}</strong>
+        <small>({{ historialPaso()[0].fecha_envio }})</small>
+      </span>
+      @if (historialPaso()[0].adjuntos) {
+      <small class="history-attachments">
+        <i class="bi bi-paperclip" aria-hidden="true"></i> {{ historialPaso()[0].adjuntos }}
+      </small>
+      }
+    </div>
   </div>
   }
 
@@ -7738,92 +7744,203 @@ export class ChecklistVisitaTematicaComponent implements OnInit {
 </div>
 
 @if (mostrarModalCorreo()) {
-<div class="mail-modal-backdrop" (click)="cerrarModalCorreo()">
+<div class="mail-modal-backdrop" (click)="cerrarModalCorreo()" role="dialog" aria-modal="true"
+  aria-labelledby="mailModalTitle">
   <div class="mail-modal-card" (click)="$event.stopPropagation()">
+
+    <!-- Encabezado institucional -->
     <div class="mail-modal-header">
-      <div>
-        <small>Folio: {{ folio() || 'Sin asignar' }}</small>
-        <h4><i class="bi bi-envelope-arrow-up-fill me-2"></i>Enviar documento por correo</h4>
+      <div class="mail-header-title">
+        <span class="mail-header-icon" aria-hidden="true">
+          <i class="bi bi-envelope-paper-fill"></i>
+        </span>
+        <div class="mail-header-text">
+          <span class="mail-folio-pill">
+            <i class="bi bi-upc-scan" aria-hidden="true"></i> Folio: {{ folio() || 'Sin asignar' }}
+          </span>
+          <h4 id="mailModalTitle">Enviar documento por correo</h4>
+        </div>
       </div>
-      <button type="button" class="mail-close-btn" (click)="cerrarModalCorreo()" aria-label="Cerrar">
-        <i class="bi bi-x-lg"></i>
-      </button>
+      <div class="mail-header-actions">
+        <span class="mail-header-counter" [class.has-selection]="totalDestinatarios() > 0">
+          <i class="bi bi-people-fill" aria-hidden="true"></i>
+          {{ totalDestinatarios() }} destinatario(s)
+        </span>
+        <button type="button" class="mail-close-btn" [disabled]="enviandoCorreo()" (click)="cerrarModalCorreo()"
+          aria-label="Cerrar">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
 
+    <!-- Cuerpo con scroll interno controlado -->
     <div class="mail-modal-body">
-      <div class="mail-field">
-        <label>Destinatarios del directorio institucional:</label>
+
+      <!-- PASO 1: Destinatarios -->
+      <section class="mail-step" aria-labelledby="paso1Label">
+        <div class="mail-step-head">
+          <span class="mail-step-num" aria-hidden="true">1</span>
+          <div class="mail-step-title">
+            <h5 id="paso1Label">Destinatarios del directorio</h5>
+            <p>Selecciona a quiÃ©n se enviarÃ¡ este documento.</p>
+          </div>
+          <div class="mail-contacts-toolbar">
+            @if (tieneSugeridos()) {
+            <button type="button" class="btn-chip-action btn-chip-suggested" (click)="seleccionarSugeridos()">
+              <i class="bi bi-stars" aria-hidden="true"></i> Sugeridos
+            </button>
+            }
+            @if (contactosSeleccionadosIds().length > 0) {
+            <button type="button" class="btn-chip-action btn-chip-clear" (click)="limpiarDestinatarios()">
+              <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar
+            </button>
+            }
+          </div>
+        </div>
+
+        @if (cargandoContactos()) {
+        <div class="mail-contacts-state">
+          <span class="spinner-border spinner-border-sm text-success" aria-hidden="true"></span>
+          <span>Cargando directorio de correos...</span>
+        </div>
+        } @else if (contactosDirectorio().length > 0) {
         <div class="mail-contacts-grid">
           @for (contacto of contactosDirectorio(); track contacto.id) {
-          <label class="mail-contact-chip" [class.checked]="destinatariosSeleccionados().includes(contacto.correo)">
-            <input
-              type="checkbox"
-              [checked]="destinatariosSeleccionados().includes(contacto.correo)"
-              (change)="toggleDestinatario(contacto.correo, $any($event.target).checked)"
-            />
-            <div>
-              <strong>{{ contacto.nombre }}</strong>
-              <small>{{ etiquetaArea(contacto.area) }} Â· {{ contacto.correo }}</small>
+          <label class="mail-contact-chip" [class.checked]="esContactoSeleccionado(contacto.id)">
+            <input type="checkbox" [checked]="esContactoSeleccionado(contacto.id)"
+              (change)="toggleDestinatario(contacto.id, $any($event.target).checked)" />
+            <span class="chip-check-box" aria-hidden="true">
+              <i class="bi bi-check-lg"></i>
+            </span>
+            <div class="chip-info">
+              <div class="chip-name-row">
+                <strong>{{ contacto.nombre }}</strong>
+                @if (esAreaSugerida(contacto.area)) {
+                <span class="chip-suggested-tag">Sugerido</span>
+                }
+              </div>
+              <span class="chip-area">{{ etiquetaArea(contacto.area) }}</span>
+              <small>{{ contacto.correo }}</small>
             </div>
           </label>
           }
         </div>
-      </div>
-
-      <div class="mail-field">
-        <label for="correoExtra">Correo(s) adicional(es) (ej. profesor de la escuela, separados por coma):</label>
-        <input
-          id="correoExtra"
-          type="text"
-          placeholder="correo1@ejemplo.com, correo2@correo.buap.mx"
-          [ngModel]="correoExtra()"
-          (ngModelChange)="correoExtra.set($event)"
-        />
-      </div>
-
-      <div class="mail-field">
-        <label for="asuntoCorreo">Asunto:</label>
-        <input
-          id="asuntoCorreo"
-          type="text"
-          [ngModel]="asuntoCorreo()"
-          (ngModelChange)="asuntoCorreo.set($event)"
-        />
-      </div>
-
-      <div class="mail-field">
-        <label for="mensajeCorreo">Mensaje:</label>
-        <textarea
-          id="mensajeCorreo"
-          rows="4"
-          [ngModel]="mensajeCorreo()"
-          (ngModelChange)="mensajeCorreo.set($event)"
-        ></textarea>
-      </div>
-
-      <div class="mail-attachments-summary">
-        <i class="bi bi-paperclip"></i>
-        @if (documents().length > 0) {
-          <span>Se adjuntarÃ¡n <strong>{{ documents().length }}</strong> archivo(s) subidos en este paso.</span>
         } @else {
-          <span>No hay archivos adjuntos en este paso (se enviarÃ¡ solo el mensaje).</span>
+        <div class="mail-contacts-state mail-contacts-empty">
+          <i class="bi bi-person-x" aria-hidden="true"></i>
+          <span>No hay contactos activos en el directorio. Escribe los correos manualmente abajo.</span>
+        </div>
         }
-      </div>
+      </section>
+
+      <!-- PASO 2: Detalles del correo -->
+      <section class="mail-step" aria-labelledby="paso2Label">
+        <div class="mail-step-head">
+          <span class="mail-step-num" aria-hidden="true">2</span>
+          <div class="mail-step-title">
+            <h5 id="paso2Label">Detalles del correo</h5>
+            <p>Asunto y mensaje que recibirÃ¡n los destinatarios.</p>
+          </div>
+        </div>
+
+        <div class="mail-fields-row">
+          <div class="mail-field">
+            <label [for]="'correoExtra-' + stepId()">
+              <i class="bi bi-at" aria-hidden="true"></i>
+              Correo(s) adicional(es)
+            </label>
+            <input [id]="'correoExtra-' + stepId()" type="text" placeholder="profesor@escuela.mx, otro@correo.buap.mx"
+              [ngModel]="correoExtra()" [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="correoExtra.set($event); errorCorreo.set('')" />
+            <small class="field-hint">Separa varios correos con coma.</small>
+          </div>
+
+          <div class="mail-field">
+            <label [for]="'asuntoCorreo-' + stepId()">
+              <i class="bi bi-chat-square-text-fill" aria-hidden="true"></i>
+              Asunto <span class="required-mark">*</span>
+            </label>
+            <input [id]="'asuntoCorreo-' + stepId()" type="text" placeholder="Asunto del correo"
+              [ngModel]="asuntoCorreo()" [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="asuntoCorreo.set($event); errorCorreo.set('')" />
+          </div>
+        </div>
+
+        <div class="mail-field">
+          <label [for]="'mensajeCorreo-' + stepId()">
+            <i class="bi bi-card-text" aria-hidden="true"></i>
+            Mensaje <span class="required-mark">*</span>
+          </label>
+          <textarea [id]="'mensajeCorreo-' + stepId()" rows="4" placeholder="Escribe el cuerpo del correo..."
+            [ngModel]="mensajeCorreo()" [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="mensajeCorreo.set($event); errorCorreo.set('')"></textarea>
+        </div>
+      </section>
+
+      <!-- PASO 3: Adjuntos -->
+      <section class="mail-step" aria-labelledby="paso3Label">
+        <div class="mail-step-head">
+          <span class="mail-step-num" aria-hidden="true">3</span>
+          <div class="mail-step-title">
+            <h5 id="paso3Label">Archivos adjuntos</h5>
+            <p>Se adjuntarÃ¡n hasta 5 archivos de este paso.</p>
+          </div>
+        </div>
+
+        <div class="mail-attachments-summary" [class.no-files]="documents().length === 0">
+          <div class="attachments-title">
+            <i class="bi bi-paperclip" aria-hidden="true"></i>
+            @if (documents().length > 0) {
+            <span>
+              Se adjuntarÃ¡n <strong>{{ documents().length > 5 ? 5 : documents().length }}</strong> archivo(s)
+              @if (documents().length > 5) {
+              <small>(mÃ¡ximo 5 archivos por correo)</small>
+              }
+            </span>
+            } @else {
+            <span>No hay archivos adjuntos en este paso (se enviarÃ¡ Ãºnicamente el texto del correo).</span>
+            }
+          </div>
+
+          @if (documents().length > 0) {
+          <div class="attachments-chips">
+            @for (doc of documents().slice(0, 5); track doc.id) {
+            <span class="attachment-pill" [title]="doc.name">
+              <i [class]="doc.name.toLowerCase().endsWith('.pdf') ? 'bi bi-file-earmark-pdf-fill' : 'bi bi-file-earmark-image-fill'"
+                aria-hidden="true"></i>
+              <span class="attachment-name">{{ doc.name }}</span>
+              <small>{{ formatSize(doc.size) }}</small>
+            </span>
+            }
+          </div>
+          }
+        </div>
+      </section>
 
       @if (errorCorreo()) {
-      <p class="upload-error" role="alert">
-        <i class="bi bi-exclamation-triangle-fill"></i> {{ errorCorreo() }}
-      </p>
+      <div class="mail-error-banner" role="alert">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        <span>{{ errorCorreo() }}</span>
+      </div>
       }
     </div>
 
+    <!-- Pie de acciones fijo -->
     <div class="mail-modal-footer">
-      <button type="button" class="btn-mail-cancel" (click)="cerrarModalCorreo()">Cancelar</button>
-      <button type="button" class="btn-send-mail" [disabled]="enviandoCorreo()" (click)="enviarPorCorreo()">
-        <i class="bi bi-send-fill"></i>
-        {{ enviandoCorreo() ? 'Enviando...' : 'Confirmar y Enviar' }}
+      <button type="button" class="btn-mail-cancel" [disabled]="enviandoCorreo()" (click)="cerrarModalCorreo()">
+        Cancelar
+      </button>
+      <button type="button" class="btn-mail-submit" [disabled]="enviandoCorreo()" (click)="enviarPorCorreo()">
+        @if (enviandoCorreo()) {
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <span>Enviando correo...</span>
+        } @else {
+        <i class="bi bi-send-check-fill" aria-hidden="true"></i>
+        <span>Confirmar y enviar</span>
+        }
       </button>
     </div>
+
   </div>
 </div>
 }
@@ -7936,7 +8053,17 @@ export class ChecklistDocumentUploadService {
 
 ========== ARCHIVO: C:\YAEL\YAEL\Servicio Social\SISTEMA_JARDIN_BOTANICO\FrontendSistemaJB\src\app\colaborador\checklists\checklist-document-upload.ts ==========
 
-import { ChangeDetectionStrategy, Component, inject, input, OnChanges, OnDestroy, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  HostListener,
+  inject,
+  input,
+  OnChanges,
+  OnDestroy,
+  signal
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -8003,8 +8130,10 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
 
   // Estado del modal de envÃ­o de correo
   readonly mostrarModalCorreo = signal(false);
+  readonly cargandoContactos = signal(false);
   readonly contactosDirectorio = signal<ContactoDirectorio[]>([]);
-  readonly destinatariosSeleccionados = signal<string[]>([]);
+  readonly contactosSeleccionadosIds = signal<number[]>([]);
+  readonly areasSugeridas = signal<string[]>([]);
   readonly correoExtra = signal('');
   readonly asuntoCorreo = signal('');
   readonly mensajeCorreo = signal('');
@@ -8012,9 +8141,34 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
   readonly errorCorreo = signal('');
   readonly historialPaso = signal<HistorialEnvio[]>([]);
 
+  readonly correosDirectorioSeleccionados = computed(() => {
+    const ids = new Set(this.contactosSeleccionadosIds());
+    const correos = this.contactosDirectorio()
+      .filter(c => ids.has(c.id))
+      .map(c => c.correo.trim())
+      .filter(Boolean);
+    return Array.from(new Set(correos));
+  });
+
+  readonly totalDestinatarios = computed(() => {
+    const extras = this.parsearCorreosExtra();
+    return new Set([...this.correosDirectorioSeleccionados(), ...extras]).size;
+  });
+
+  readonly tieneSugeridos = computed(() =>
+    this.contactosDirectorio().some(c => this.areasSugeridas().includes(c.area))
+  );
+
   private storedRecords: StoredChecklistDocument[] = [];
   private objectUrls: string[] = [];
   private loadRevision = 0;
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.mostrarModalCorreo()) {
+      this.cerrarModalCorreo();
+    }
+  }
 
   ngOnChanges(): void {
     void this.loadDocuments();
@@ -8067,49 +8221,70 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
     if (this.disabled()) return;
     this.errorCorreo.set('');
     this.correoExtra.set('');
+    // Inicia sin contactos seleccionados para que el usuario elija solo los necesarios
+    this.contactosSeleccionadosIds.set([]);
 
     const plantilla = this.plantillaPorPaso(this.stepId(), this.folio());
+    this.areasSugeridas.set(plantilla.areas);
     this.asuntoCorreo.set(plantilla.asunto);
     this.mensajeCorreo.set(plantilla.mensaje);
     this.mostrarModalCorreo.set(true);
+    this.cargandoContactos.set(true);
 
     this.http.get<ContactoDirectorio[]>('/api/directorio?solo_activos=true').subscribe({
       next: (contactos) => {
+        this.cargandoContactos.set(false);
         this.contactosDirectorio.set(contactos);
-        const sugeridos = contactos
-          .filter(c => plantilla.areas.includes(c.area))
-          .map(c => c.correo);
-        this.destinatariosSeleccionados.set(Array.from(new Set(sugeridos)));
       },
       error: () => {
+        this.cargandoContactos.set(false);
         this.contactosDirectorio.set([]);
       }
     });
   }
 
   cerrarModalCorreo(): void {
+    if (this.enviandoCorreo()) return;
     this.mostrarModalCorreo.set(false);
     this.errorCorreo.set('');
   }
 
-  toggleDestinatario(correo: string, checked: boolean): void {
-    this.destinatariosSeleccionados.update(lista =>
-      checked
-        ? Array.from(new Set([...lista, correo]))
-        : lista.filter(c => c !== correo)
-    );
+  esContactoSeleccionado(contactoId: number): boolean {
+    return this.contactosSeleccionadosIds().includes(contactoId);
   }
 
-  enviarPorCorreo(): void {
+  esAreaSugerida(area: string): boolean {
+    return this.areasSugeridas().includes(area);
+  }
+
+  toggleDestinatario(contactoId: number, checked: boolean): void {
+    this.contactosSeleccionadosIds.update(lista =>
+      checked
+        ? Array.from(new Set([...lista, contactoId]))
+        : lista.filter(id => id !== contactoId)
+    );
+    this.errorCorreo.set('');
+  }
+
+  seleccionarSugeridos(): void {
+    const sugeridosIds = this.contactosDirectorio()
+      .filter(c => this.areasSugeridas().includes(c.area))
+      .map(c => c.id);
+    this.contactosSeleccionadosIds.set(sugeridosIds);
+    this.errorCorreo.set('');
+  }
+
+  limpiarDestinatarios(): void {
+    this.contactosSeleccionadosIds.set([]);
+    this.errorCorreo.set('');
+  }
+
+  async enviarPorCorreo(): Promise<void> {
     if (this.enviandoCorreo()) return;
 
-    const extras = this.correoExtra()
-      .replace(/;/g, ',')
-      .split(',')
-      .map(c => c.trim())
-      .filter(c => c.includes('@'));
-
-    const destinatarios = Array.from(new Set([...this.destinatariosSeleccionados(), ...extras]));
+    const destinatarios = Array.from(
+      new Set([...this.correosDirectorioSeleccionados(), ...this.parsearCorreosExtra()])
+    );
 
     if (destinatarios.length === 0) {
       this.errorCorreo.set('Selecciona al menos un contacto del directorio o escribe un correo vÃ¡lido.');
@@ -8121,15 +8296,32 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
       return;
     }
 
+    // Asegura tener los registros mÃ¡s recientes desde IndexedDB antes de armar el FormData
+    let registros = this.storedRecords;
+    if (registros.length === 0 && this.documents().length > 0) {
+      try {
+        registros = await this.documentService.list(this.scope());
+        this.storedRecords = registros;
+      } catch {
+        registros = [];
+      }
+    }
+
     const formData = new FormData();
     formData.append('destinatarios', JSON.stringify(destinatarios));
     formData.append('asunto', this.asuntoCorreo().trim());
     formData.append('mensaje', this.mensajeCorreo().trim());
-    formData.append('folio', this.folio());
-    formData.append('paso_id', this.stepId());
+    formData.append('folio', this.folio().trim() || 'SIN-FOLIO');
+    formData.append('paso_id', this.stepId().trim() || 'general');
 
-    for (const rec of this.storedRecords.slice(0, 5)) {
-      formData.append('archivos', rec.blob, rec.name);
+    for (const rec of registros.slice(0, 5)) {
+      if (!rec.blob || rec.blob.size === 0) continue;
+      const archivoLimpio = new File(
+        [rec.blob],
+        rec.name,
+        { type: rec.type || rec.blob.type || 'application/octet-stream' }
+      );
+      formData.append('archivos', archivoLimpio, archivoLimpio.name);
     }
 
     this.enviandoCorreo.set(true);
@@ -8144,7 +8336,8 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
       },
       error: (err) => {
         this.enviandoCorreo.set(false);
-        this.errorCorreo.set(err?.error?.detail || 'No se pudo enviar el correo. Verifica la configuraciÃ³n SMTP.');
+        console.error('Error al enviar correo del checklist:', err?.error || err);
+        this.errorCorreo.set(this.formatearErrorBackend(err));
       }
     });
   }
@@ -8167,6 +8360,29 @@ export class ChecklistDocumentUploadComponent implements OnChanges, OnDestroy {
       otro: 'Otro'
     };
     return mapa[area] || area;
+  }
+
+  private parsearCorreosExtra(): string[] {
+    return this.correoExtra()
+      .replace(/;/g, ',')
+      .split(',')
+      .map(c => c.trim())
+      .filter(c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c));
+  }
+
+  private formatearErrorBackend(err: any): string {
+    const detail = err?.error?.detail;
+    if (typeof detail === 'string' && detail.trim()) {
+      return detail;
+    }
+    if (Array.isArray(detail) && detail.length > 0) {
+      const mensajes = detail.map((item: any) => {
+        const campo = Array.isArray(item?.loc) ? item.loc.slice(1).join('.') : 'datos';
+        return `${campo}: ${item?.msg || 'formato invÃ¡lido'}`;
+      });
+      return `Error de validaciÃ³n (422) â€” ${mensajes.join(' | ')}`;
+    }
+    return 'No se pudo enviar el correo. Verifica la configuraciÃ³n del servidor y los adjuntos.';
   }
 
   private cargarHistorialPaso(): void {
@@ -13408,7 +13624,7 @@ export class ProgramaServicioComponent implements OnInit {
         ENCABEZADO
         ============================================================ -->
         <header class="encabezado-institucional">
-            <span class="step-badge">Paso {{ pasoActual() }}</span>
+            <span class="step-badge">{{ pasoActual() }}</span>
             <h1>
                 @switch (pasoActual()) {
                 @case (1) { FORMATO SOLICITUD SERVICIOS EDUCATIVOS }
@@ -13435,33 +13651,34 @@ export class ProgramaServicioComponent implements OnInit {
                     <div class="section-title">
                         <div class="d-flex align-items-center">
                             <span class="step-badge"><i class="bi bi-building"></i></span>
-                            <span class="ms-3">Datos de la InstituciÃ³n</span>
+                            <span class="ms-3">Datos de la InstituciÃ³n u OrganizaciÃ³n</span>
                         </div>
                     </div>
 
                     <div class="mb-4">
                         <label for="escuela" class="form-label">
-                            <i class="bi bi-mortarboard me-1"></i> Nombre de la Escuela *
+                            <i class="bi bi-mortarboard me-1"></i> Nombre de la InstituciÃ³n u OrganizaciÃ³n *
                         </label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-bank"></i></span>
                             <input type="text" class="form-control" id="escuela" formControlName="escuela"
-                                placeholder="Ejemplo: Escuela Secundaria TÃ©cnica No. 1"
+                                placeholder="Ejemplo: Escuela o OrganizaciÃ³n"
                                 [class.is-invalid]="solicitudForm.controls.escuela.invalid && solicitudForm.controls.escuela.touched">
                         </div>
                         @if (solicitudForm.controls.escuela.invalid && solicitudForm.controls.escuela.touched) {
                         <div class="field-error">
                             <i class="bi bi-exclamation-circle-fill me-1"></i>
-                            @if (solicitudForm.controls.escuela.errors?.['required']) { El nombre de la escuela es
+                            @if (solicitudForm.controls.escuela.errors?.['required']) { El nombre de la instituciÃ³n u
+                            organizaciÃ³n es
                             obligatorio. }
                             @else if (solicitudForm.controls.escuela.errors?.['minlength']) { MÃ­nimo 3 caracteres. }
-                            @else { Ingresa un nombre de escuela vÃ¡lido. }
+                            @else { Ingresa un nombre de instituciÃ³n u organizaciÃ³n vÃ¡lido. }
                         </div>
                         }
                     </div>
 
                     <label class="form-label mb-3">
-                        <i class="bi bi-geo-alt me-1"></i> DirecciÃ³n de la Escuela *
+                        <i class="bi bi-geo-alt me-1"></i> DirecciÃ³n de la InstituciÃ³n u OrganizaciÃ³n *
                     </label>
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -13493,7 +13710,8 @@ export class ProgramaServicioComponent implements OnInit {
                                 placeholder="NÂ° Int. (Opcional)"
                                 [class.is-invalid]="solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched">
                             @if (solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Formato de NÂ° interior invÃ¡lido.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Formato de NÂ°
+                                interior invÃ¡lido.</div>
                             }
                         </div>
                         <div class="col-md-5">
@@ -13512,7 +13730,8 @@ export class ProgramaServicioComponent implements OnInit {
                                     [class.is-invalid]="solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched">
                             </div>
                             @if (solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> CÃ³digo postal de 5 dÃ­gitos obligatorio.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> CÃ³digo postal de
+                                5 dÃ­gitos obligatorio.</div>
                             }
                         </div>
                         <div class="col-md-4">
@@ -13690,14 +13909,6 @@ export class ProgramaServicioComponent implements OnInit {
                         </div>
                     </div>
 
-                    <div class="alert alert-success d-flex align-items-center border-0 shadow-sm mb-4" role="alert">
-                        <i class="bi bi-info-circle-fill fs-4 me-3"></i>
-                        <div>
-                            <strong>Nota importante:</strong> El cupo mÃ­nimo es de 10 personas y mÃ¡ximo de 60 por dÃ­a.
-                            Los docentes acompaÃ±antes no pagan. El anticipo obligatorio es del 50%.
-                        </div>
-                    </div>
-
                     <div class="mb-5">
                         <label class="form-label mb-3">
                             <i class="bi bi-flower1 me-1"></i> Seleccione la Visita y/o Talleres *
@@ -13753,7 +13964,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Visita Guiada</h6>
                                                             <span class="badge bg-success rounded-pill">$30.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -13802,7 +14013,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Visita TemÃ¡tica</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -13870,7 +14081,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             <h6 class="mb-0 fw-bold">Conociendo y conservando el medio
                                                                 ambiente</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -13916,7 +14127,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Crea tu herbario</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -13962,7 +14173,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">De fÃ³siles y plantas</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -14007,7 +14218,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">El detective botÃ¡nico</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -14054,7 +14265,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Horticultura</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -14099,7 +14310,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Insectos</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -14145,7 +14356,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Lombricomposta</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -14192,7 +14403,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Terrarios (un mini jardÃ­n)</h6>
                                                             <span class="badge bg-success rounded-pill">$145.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -14253,7 +14464,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Colecta de plantas</h6>
                                                             <span class="badge bg-success rounded-pill">$190.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -14299,7 +14510,7 @@ export class ProgramaServicioComponent implements OnInit {
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Plantas medicinales</h6>
                                                             <span class="badge bg-success rounded-pill">$190.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -14392,10 +14603,12 @@ export class ProgramaServicioComponent implements OnInit {
                                 formControlName="estudiantes_grupo" min="1" step="1" (keydown)="evitarNegativos($event)"
                                 (input)="sanitizarPositivo('estudiantes_grupo', 1)"
                                 [class.is-invalid]="solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched">
-                            @if (solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched) {
+                            @if (solicitudForm.controls.estudiantes_grupo.invalid &&
+                            solicitudForm.controls.estudiantes_grupo.touched) {
                             <div class="field-error text-center">
                                 <i class="bi bi-exclamation-circle-fill me-1"></i>
-                                @if (solicitudForm.controls.estudiantes_grupo.errors?.['max']) { MÃ¡ximo 60 alumnos por grupo. }
+                                @if (solicitudForm.controls.estudiantes_grupo.errors?.['max']) { MÃ¡ximo 60 alumnos por
+                                grupo. }
                                 @else { MÃ­nimo 10 alumnos por grupo. }
                             </div>
                             }

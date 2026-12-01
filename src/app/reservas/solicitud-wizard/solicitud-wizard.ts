@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed, AfterViewInit, OnInit, OnDestroy, ElementRef, viewChild, effect } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators, FormArray, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators, FormArray, FormGroup, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NgOptimizedImage } from '@angular/common';
 import { Router } from '@angular/router';
@@ -66,6 +66,36 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
     colecta_plantas: 190, plantas_medicinales: 190
   };
 
+  readonly opcionesVisitaTematica = [
+    {
+      id: 'paisajismo',
+      titulo: 'Paisajismo',
+      nivel: 'A nivel profesional'
+    },
+    {
+      id: 'nuestros_arboles',
+      titulo: 'Nuestros árboles',
+      nivel: 'A nivel Profesional / Todo público'
+    },
+    {
+      id: 'conservacion',
+      titulo: '¿Qué es conservación y por qué conservar?',
+      nivel: 'A nivel Profesional / Todo público'
+    }
+  ];
+
+  catalogoEstadosMunicipios = signal<Record<string, string[]>>({});
+  estadoSeleccionado = signal<string>('');
+
+  estadosMexico = computed(() =>
+    Object.keys(this.catalogoEstadosMunicipios()).sort((a, b) => a.localeCompare(b, 'es'))
+  );
+
+  municipiosDisponibles = computed(() => {
+    const estado = this.estadoSeleccionado();
+    return estado ? (this.catalogoEstadosMunicipios()[estado] ?? []) : [];
+  });
+
   private regexNombres = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.,'-]+$/;
   private regexDireccion = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.,#()°"'-]+$/;
   private regexAlfanumerico = /^[a-zA-Z0-9\s\/-]+$/;
@@ -82,6 +112,49 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
       const anticipo = this.montoAnticipo();
       this.solicitudForm.controls.monto_pagar.setValue(anticipo.toFixed(2), { emitEvent: false });
     });
+
+    // 3. Habilitar o deshabilitar el campo municipio según el estado seleccionado
+    this.solicitudForm.controls.estado.valueChanges.subscribe((nuevoEstado) => {
+      this.estadoSeleccionado.set(nuevoEstado);
+      const municipioCtrl = this.solicitudForm.controls.municipio;
+      municipioCtrl.setValue('', { emitEvent: false });
+      municipioCtrl.markAsUntouched();
+
+      if (nuevoEstado) {
+        municipioCtrl.enable({ emitEvent: false });
+      } else {
+        municipioCtrl.disable({ emitEvent: false });
+      }
+    });
+
+    // 4. Habilitar o deshabilitar el campo carrera según el nivel seleccionado
+    this.solicitudForm.controls.nivel.valueChanges.subscribe((nivel) => {
+      const carreraCtrl = this.solicitudForm.controls.carrera;
+
+      if (nivel === 'licenciatura') {
+        carreraCtrl.enable({ emitEvent: false });
+        carreraCtrl.setValidators([Validators.required, Validators.minLength(3), Validators.maxLength(100)]);
+      } else {
+        carreraCtrl.setValue('', { emitEvent: false });
+        carreraCtrl.clearValidators();
+        carreraCtrl.disable({ emitEvent: false });
+        carreraCtrl.markAsUntouched();
+      }
+      carreraCtrl.updateValueAndValidity({ emitEvent: false });
+    });
+
+    // 5. Sincronizar las filas de "Nº de Estudiantes por Grupo" con N° Grupos
+    this.solicitudForm.controls.num_grupos.valueChanges.subscribe((cantidad) => {
+      this.sincronizarDetalleGrupos(Number(cantidad));
+    });
+
+  }
+
+  private crearGrupoDetalle() {
+    return this.fb.group({
+      grado: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
+      alumnos: [10, [Validators.required, Validators.min(10), Validators.max(60)]]
+    });
   }
 
   solicitudForm = this.fb.group({
@@ -91,8 +164,8 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
     num_int: ['', [Validators.maxLength(15), Validators.pattern(this.regexAlfanumerico)]],
     colonia: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100), Validators.pattern(this.regexDireccion)]],
     cp: ['', [Validators.required, Validators.pattern('^[0-9]{5}$')]],
-    municipio: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(60), Validators.pattern(this.regexDireccion)]],
-
+    estado: ['', Validators.required],
+    municipio: [{ value: '', disabled: true }, Validators.required],
     profesores: this.fb.array([
       this.fb.control('', [Validators.required, Validators.minLength(3), Validators.maxLength(80), Validators.pattern(this.regexNombres)])
     ]),
@@ -105,14 +178,17 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
 
     nivel: ['', Validators.required],
     grado: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(60)]],
+    carrera: [{ value: '', disabled: true }, [Validators.minLength(3), Validators.maxLength(100)]],
 
     servicios: [[] as string[], [serviciosValidator()]],
+    tema_visita_tematica: [''],
     notas: ['', [Validators.maxLength(500)]],
 
     fecha: ['', Validators.required],
     hora: ['', Validators.required],
     num_grupos: [1, [Validators.required, Validators.min(1), Validators.max(20)]],
-    estudiantes_grupo: [20, [Validators.required, Validators.min(10), Validators.max(60)]],
+    total_alumnos: [10, [Validators.required, Validators.min(10), Validators.max(300)]],
+    detalle_grupos: this.fb.array([this.crearGrupoDetalle()]),
     num_maestros: [2, [Validators.required, Validators.min(0), Validators.max(20)]],
     num_padres: [0, [Validators.required, Validators.min(0), Validators.max(50)]],
     lunch: ['', Validators.required],
@@ -126,8 +202,22 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
   formValues = toSignal(this.solicitudForm.valueChanges, { initialValue: this.solicitudForm.getRawValue() });
 
   totalAlumnos = computed(() => {
-    const vals = this.formValues();
-    return (vals.num_grupos || 1) * (vals.estudiantes_grupo || 0);
+    const val = Number(this.formValues().total_alumnos);
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  });
+
+  sumaAlumnosGrupos = computed(() => {
+    const grupos = this.formValues().detalle_grupos || [];
+    return grupos.reduce((acc, g) => acc + (Number(g?.alumnos) || 0), 0);
+  });
+
+  coincidenAlumnos = computed(() => {
+    return this.totalAlumnos() > 0 && this.sumaAlumnosGrupos() === this.totalAlumnos();
+  });
+
+  totalPagantes = computed(() => {
+    const padres = Number(this.formValues().num_padres) || 0;
+    return this.totalAlumnos() + Math.max(0, padres);
   });
 
   montoTotal = computed(() => {
@@ -138,13 +228,19 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
       return suma + (this.preciosServicios[servicioId] || 0);
     }, 0);
 
-    const totalPagantes = this.totalAlumnos() + (vals.num_padres || 0);
-    return totalPagantes * sumaPrecios;
+    return this.totalPagantes() * sumaPrecios;
   });
 
   montoAnticipo = computed(() => this.montoTotal() * 0.5);
+  esLicenciatura = computed(() => this.formValues().nivel === 'licenciatura');
 
   ngOnInit(): void {
+    this.http.get<Record<string, string[]>>('/assets/data/estados-municipios-mexico.json')
+      .subscribe({
+        next: (data) => this.catalogoEstadosMunicipios.set(data),
+        error: (err) => console.error('Error al cargar estados y municipios:', err)
+      });
+
     this.http.get<{ limiteVisitantes: number; diasFestivos: { id: number; fecha: string; nombre: string }[] }>('/api/configuracion')
       .subscribe({
         next: (config) => {
@@ -244,11 +340,45 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
 
     ctrl.setValue(actuales);
     ctrl.markAsTouched();
+
+    // Controlar validación del subtema de Visita Temática
+    const temaCtrl = this.solicitudForm.controls.tema_visita_tematica;
+    if (actuales.includes('visita_tematica')) {
+      temaCtrl.setValidators([Validators.required]);
+    } else {
+      temaCtrl.setValue('');
+      temaCtrl.clearValidators();
+      temaCtrl.markAsUntouched();
+    }
+    temaCtrl.updateValueAndValidity();
   }
 
   get profesores() { return this.solicitudForm.get('profesores') as FormArray; }
   get telefonos() { return this.solicitudForm.get('telefonos') as FormArray; }
   get correos() { return this.solicitudForm.get('correos') as FormArray; }
+
+  get detalleGrupos(): FormArray<FormGroup> {
+    return this.solicitudForm.get('detalle_grupos') as FormArray<FormGroup>;
+  }
+
+  private sincronizarDetalleGrupos(cantidad: number): void {
+    if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 20) return;
+
+    while (this.detalleGrupos.length < cantidad) {
+      this.detalleGrupos.push(this.crearGrupoDetalle());
+    }
+    while (this.detalleGrupos.length > cantidad) {
+      this.detalleGrupos.removeAt(this.detalleGrupos.length - 1);
+    }
+  }
+
+  igualarTotalConGrupos(): void {
+    const suma = this.sumaAlumnosGrupos();
+    if (suma >= 10) {
+      this.solicitudForm.controls.total_alumnos.setValue(suma);
+      this.solicitudForm.controls.total_alumnos.markAsTouched();
+    }
+  }
 
   agregarCampo(tipo: 'profesor' | 'telefono' | 'correo'): void {
     if (tipo === 'profesor') this.profesores.push(this.fb.control('', [Validators.required, Validators.minLength(3), Validators.maxLength(80), Validators.pattern(this.regexNombres)]));
@@ -266,11 +396,16 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
     const ctrl = this.solicitudForm.controls;
 
     if (paso === 1) {
+      const carreraValida = ctrl.carrera.disabled || ctrl.carrera.valid;
       return ctrl.escuela.valid && ctrl.calle.valid && ctrl.num_ext.valid && ctrl.num_int.valid &&
-        ctrl.colonia.valid && ctrl.cp.valid && ctrl.municipio.valid && ctrl.profesores.valid &&
-        ctrl.telefonos.valid && ctrl.correos.valid && ctrl.nivel.valid && ctrl.grado.valid &&
-        ctrl.servicios.valid && ctrl.fecha.valid && ctrl.hora.valid && ctrl.num_grupos.valid &&
-        ctrl.estudiantes_grupo.valid && ctrl.num_maestros.valid && ctrl.num_padres.valid &&
+        ctrl.colonia.valid && ctrl.cp.valid && ctrl.estado.valid && ctrl.municipio.valid &&
+        ctrl.profesores.valid && ctrl.telefonos.valid && ctrl.correos.valid &&
+        ctrl.nivel.valid && ctrl.grado.valid && carreraValida &&
+        ctrl.servicios.valid && ctrl.tema_visita_tematica.valid &&
+        ctrl.fecha.valid && ctrl.hora.valid &&
+        ctrl.num_grupos.valid && ctrl.total_alumnos.valid && ctrl.detalle_grupos.valid &&
+        this.coincidenAlumnos() &&
+        ctrl.num_maestros.valid && ctrl.num_padres.valid &&
         ctrl.lunch.valid && ctrl.notas.valid;
     }
 
@@ -286,19 +421,29 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
     const ctrl = this.solicitudForm.controls;
     const faltantes: string[] = [];
     if (ctrl.escuela.invalid) faltantes.push('Nombre de la Escuela');
-    if (ctrl.calle.invalid || ctrl.num_ext.invalid || ctrl.colonia.invalid || ctrl.cp.invalid || ctrl.municipio.invalid) {
+    if (ctrl.calle.invalid || ctrl.num_ext.invalid || ctrl.colonia.invalid || ctrl.cp.invalid) {
       faltantes.push('Dirección completa (C.P. de 5 dígitos)');
+    }
+    if (ctrl.estado.invalid || (ctrl.municipio.enabled && ctrl.municipio.invalid)) {
+      faltantes.push('Estado y Municipio');
     }
     if (ctrl.profesores.invalid) faltantes.push('Profesor(es) responsable(s) (solo letras)');
     if (ctrl.telefonos.invalid) faltantes.push('Teléfono(s) (10 dígitos numéricos)');
     if (ctrl.correos.invalid) faltantes.push('Correo(s) electrónico(s) válido(s)');
-    if (ctrl.nivel.invalid || ctrl.grado.invalid) faltantes.push('Nivel Escolar y Grado/Carrera');
+    if (ctrl.nivel.invalid || ctrl.grado.invalid) faltantes.push('Nivel Escolar y Grado/Semestre');
+    if (ctrl.carrera.enabled && ctrl.carrera.invalid) faltantes.push('Carrera (obligatoria para Licenciatura)');
     if (ctrl.servicios.invalid) faltantes.push('Selección de Servicios (1 a 3 opciones, máx. 1 visita)');
     if (ctrl.fecha.invalid || ctrl.hora.invalid) faltantes.push('Fecha y Horario de visita');
-    if (ctrl.num_grupos.invalid || ctrl.estudiantes_grupo.invalid || ctrl.num_maestros.invalid || ctrl.num_padres.invalid) {
-      faltantes.push('Número de grupos y asistentes (10 a 60 alumnos por grupo)');
+    if (ctrl.num_grupos.invalid || ctrl.total_alumnos.invalid || ctrl.num_maestros.invalid || ctrl.num_padres.invalid) {
+      faltantes.push('Número de grupos, Total de Alumnos (mínimo 10) y acompañantes');
+    }
+    if (ctrl.detalle_grupos.invalid) {
+      faltantes.push('Detalle de cada grupo (indicar grado y mínimo 10 estudiantes por grupo)');
+    } else if (!this.coincidenAlumnos()) {
+      faltantes.push(`La suma de estudiantes por grupo (${this.sumaAlumnosGrupos()}) debe coincidir con el Total de Alumnos (${this.totalAlumnos()})`);
     }
     if (ctrl.lunch.invalid) faltantes.push('Indicar si tomarán lunch (Sí / No)');
+    if (ctrl.tema_visita_tematica.invalid) faltantes.push('Tema de la Visita Temática (Paisajismo, Nuestros árboles o Conservación)');
     return faltantes;
   }
 
@@ -307,6 +452,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
 
     if (paso > actual && actual === 1 && !this.esPasoValido(1)) {
       this.solicitudForm.markAllAsTouched();
+
       const errores = this.obtenerCamposInvalidosPaso1();
       alert('Por favor revisa los siguientes campos antes de continuar:\n\n• ' + errores.join('\n• '));
       return;
@@ -400,6 +546,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
     const raw = this.solicitudForm.getRawValue();
     const folio = this.folioAsignado() || 'SIN-FOLIO';
 
+
     doc.setFillColor(24, 53, 36);
     doc.rect(0, 0, 210, 32, 'F');
     doc.setFillColor(143, 186, 66);
@@ -428,7 +575,11 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
     doc.setFont('helvetica', 'normal');
     doc.text(`Fecha de emisión: ${new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' })}`, 14, 42);
 
-    const direccionCompleta = `${raw.calle} #${raw.num_ext}${raw.num_int ? ' Int. ' + raw.num_int : ''}, Col. ${raw.colonia}, C.P. ${raw.cp}, ${raw.municipio}`;
+    const direccionCompleta = `${raw.calle} #${raw.num_ext}${raw.num_int ? ' Int. ' + raw.num_int : ''}, Col. ${raw.colonia}, C.P. ${raw.cp}, ${raw.municipio}, ${raw.estado}`;
+    const detalleAcademico = raw.carrera
+      ? `${raw.nivel.toUpperCase()} - ${raw.carrera} (${raw.grado})`
+      : `${raw.nivel.toUpperCase()} - ${raw.grado}`;
+
     autoTable(doc, {
       startY: 46,
       theme: 'grid',
@@ -438,13 +589,14 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
       head: [['1. DATOS DE LA INSTITUCIÓN Y CONTACTO', '']],
       body: [
         ['Institución / Escuela', raw.escuela || '—'],
-        ['Nivel y Grado / Carrera', `${(raw.nivel || '').toUpperCase()} - ${raw.grado || ''}`],
+        ['Nivel y Grado / Carrera', detalleAcademico],
         ['Dirección', direccionCompleta],
         ['Profesor(es) Responsable(s)', (raw.profesores || []).filter(Boolean).join(', ')],
         ['Teléfono(s) de Contacto', (raw.telefonos || []).filter(Boolean).join(', ')],
         ['Correo(s) Electrónico(s)', (raw.correos || []).filter(Boolean).join(', ')]
       ]
     });
+
 
     let currentY = (doc as any).lastAutoTable.finalY + 8;
 
@@ -463,7 +615,17 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
       plantas_medicinales: 'Taller Especial: Plantas medicinales ($190.00 MXN)'
     };
 
-    const listaServicios = (raw.servicios || []).map((s: string) => `• ${nombresServicios[s] || s}`).join('\n') || 'Ninguno seleccionado';
+    const listaServicios = (raw.servicios || []).map((s: string) => {
+      if (s === 'visita_tematica' && raw.tema_visita_tematica) {
+        const tema = this.opcionesVisitaTematica.find(t => t.id === raw.tema_visita_tematica);
+        return `• Visita Temática — ${tema?.titulo || raw.tema_visita_tematica} ($99.00 MXN)`;
+      }
+      return `• ${nombresServicios[s] || s}`;
+    }).join('\n') || 'Ninguno seleccionado';
+
+    const distribucionGrupos = (raw.detalle_grupos || [])
+      .map((g, i) => `• Grupo ${i + 1}: ${g.grado || 'Sin especificar'} — ${g.alumnos} alumnos`)
+      .join('\n') || `${raw.num_grupos} grupo(s)`;
 
     autoTable(doc, {
       startY: currentY,
@@ -475,7 +637,7 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
       body: [
         ['Fecha y Hora Solicitada', `${raw.fecha} a las ${raw.hora} hrs`],
         ['Servicios Seleccionados', listaServicios],
-        ['Distribución de Grupos', `${raw.num_grupos} grupo(s) × ${raw.estudiantes_grupo} alumnos por grupo`],
+        ['Distribución de Grupos', distribucionGrupos],
         ['Total de Alumnos', `${this.totalAlumnos()} alumnos`],
         ['Acompañantes', `${raw.num_maestros} maestro(s) (sin costo) y ${raw.num_padres} padre(s) de familia`],
         ['¿Tomarán lunch en el jardín?', raw.lunch === 'si' ? 'Sí' : 'No'],
@@ -547,13 +709,16 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
       columnStyles: { 0: { cellWidth: 48, fontStyle: 'bold', fillColor: [244, 246, 246] } },
       head: [['1. POLÍTICAS DE SERVICIO E INFORMACIÓN DE PAGO', '']],
       body: [
+        ['Anticipación de Solicitud', 'Entregar este formato mínimo dos semanas antes de su visita al correo jardin.botanico@correo.buap.mx.'],
         ['Confirmación Previa', 'No realice ningún pago hasta recibir la confirmación de disponibilidad y horario por parte del área correspondiente.'],
-        ['Cambios en Reservación', 'Si realiza cambios, envíe nuevamente el formato actualizado al mismo correo y asegúrese de recibir autorización.'],
-        ['Puntualidad', 'Llegar a tiempo a su visita. Los minutos de retraso se descontarán del tiempo total de su servicio.'],
-        ['Política Antisoborno BUAP', 'Queda estrictamente prohibido ofrecer propinas, regalos u obsequios de cualquier tipo al personal del Jardín Botánico.'],
-        ['Plazos de Pago', '• Anticipo del 50%: mínimo una semana antes de su visita.\n• Pago del 50% restante: mínimo dos días hábiles antes de su visita.'],
+        ['Plazos de Pago y Aviso', '• Anticipo del 50%: mínimo una semana antes de su visita.\n• Pago del 50% restante: mínimo dos días antes de su visita.\n• En caso de retraso o cancelación, avisar al área de Relaciones Públicas o Educación.'],
         ['Cuenta Bancaria HSBC', 'A nombre de: Herbario y Jardín Botánico BUAP\nNo. de cuenta: 4016001638 | CLABE Interbancaria (CI): 021650040160016381'],
-        ['Facturación y Comprobantes', 'Enviar comprobante a: jardinbotanico.cfdi@correo.buap.mx. Si requiere factura, adjunte Constancia de Situación Fiscal y uso de CFDI.']
+        ['Comprobante de Pago', 'Realizar su pago y mandar ficha de depósito o comprobante de transferencia a jardinbotanico.cfdi@correo.buap.mx como en el ejemplo del formato.'],
+        ['Cambios en Reservación', 'Si realiza cambios en su reservación, envíe nuevamente el formato actualizado y asegúrese de que se haya recibido y autorizado.'],
+        ['Puntualidad', 'Llegar a tiempo a su visita. Los minutos que llegue tarde se restarán del tiempo total de su servicio.'],
+        ['Preparación según Clima', 'Venir preparados según el clima: gorra, repelente, bloqueador, agua, sombrilla, zapato de lluvia y ropa cómoda.'],
+        ['Política Antisoborno BUAP', 'Quedan estrictamente prohibidas las propinas, regalos u obsequios de cualquier tipo a nuestro personal.'],
+        ['Facturación', 'Si requiere factura, favor de notificarlo y adjuntar Constancia de Situación Fiscal y uso de CFDI. En caso de ser institución BUAP, traer su formato de consolidación debidamente llenado.']
       ]
     });
 
@@ -621,13 +786,32 @@ export class SolicitudWizardComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  sanitizarPositivo(campo: 'num_grupos' | 'estudiantes_grupo' | 'num_maestros' | 'num_padres', minimo: number): void {
+
+
+  sanitizarPositivo(campo: 'num_grupos' | 'total_alumnos' | 'num_maestros' | 'num_padres', minimo: number): void {
     const control = this.solicitudForm.controls[campo];
-    const valor = Number(control.value);
+    const valorCrudo = control.value;
+    if (valorCrudo === null || String(valorCrudo) === '') return;
+
+    const valor = Number(valorCrudo);
     if (isNaN(valor) || valor < minimo) {
       control.setValue(minimo);
     } else if (!Number.isInteger(valor)) {
       control.setValue(Math.floor(valor));
     }
   }
+
+  sanitizarAlumnosGrupo(index: number): void {
+    const grupo = this.detalleGrupos.at(index);
+    const control = grupo?.get('alumnos');
+    if (!control || control.value === null || String(control.value) === '') return;
+
+    const valor = Number(control.value);
+    if (isNaN(valor) || valor < 0) {
+      control.setValue(0);
+    } else if (!Number.isInteger(valor)) {
+      control.setValue(Math.floor(valor));
+    }
+  }
+
 }

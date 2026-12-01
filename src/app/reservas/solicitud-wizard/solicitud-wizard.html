@@ -30,7 +30,7 @@
         ENCABEZADO
         ============================================================ -->
         <header class="encabezado-institucional">
-            <span class="step-badge">Paso {{ pasoActual() }}</span>
+            <span class="step-badge">{{ pasoActual() }}</span>
             <h1>
                 @switch (pasoActual()) {
                 @case (1) { FORMATO SOLICITUD SERVICIOS EDUCATIVOS }
@@ -57,33 +57,34 @@
                     <div class="section-title">
                         <div class="d-flex align-items-center">
                             <span class="step-badge"><i class="bi bi-building"></i></span>
-                            <span class="ms-3">Datos de la Institución</span>
+                            <span class="ms-3">Datos de la Institución u Organización</span>
                         </div>
                     </div>
 
                     <div class="mb-4">
                         <label for="escuela" class="form-label">
-                            <i class="bi bi-mortarboard me-1"></i> Nombre de la Escuela *
+                            <i class="bi bi-mortarboard me-1"></i> Nombre de la Institución u Organización *
                         </label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-bank"></i></span>
                             <input type="text" class="form-control" id="escuela" formControlName="escuela"
-                                placeholder="Ejemplo: Escuela Secundaria Técnica No. 1"
+                                placeholder="Ejemplo: Escuela o Organización"
                                 [class.is-invalid]="solicitudForm.controls.escuela.invalid && solicitudForm.controls.escuela.touched">
                         </div>
                         @if (solicitudForm.controls.escuela.invalid && solicitudForm.controls.escuela.touched) {
                         <div class="field-error">
                             <i class="bi bi-exclamation-circle-fill me-1"></i>
-                            @if (solicitudForm.controls.escuela.errors?.['required']) { El nombre de la escuela es
+                            @if (solicitudForm.controls.escuela.errors?.['required']) { El nombre de la institución u
+                            organización es
                             obligatorio. }
                             @else if (solicitudForm.controls.escuela.errors?.['minlength']) { Mínimo 3 caracteres. }
-                            @else { Ingresa un nombre de escuela válido. }
+                            @else { Ingresa un nombre de institución u organización válido. }
                         </div>
                         }
                     </div>
 
                     <label class="form-label mb-3">
-                        <i class="bi bi-geo-alt me-1"></i> Dirección de la Escuela *
+                        <i class="bi bi-geo-alt me-1"></i> Dirección de la Institución u Organización *
                     </label>
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -115,10 +116,11 @@
                                 placeholder="N° Int. (Opcional)"
                                 [class.is-invalid]="solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched">
                             @if (solicitudForm.controls.num_int.invalid && solicitudForm.controls.num_int.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Formato de N° interior inválido.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Formato de N°
+                                interior inválido.</div>
                             }
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-md-8">
                             <input type="text" class="form-control" id="colonia" formControlName="colonia"
                                 placeholder="Colonia"
                                 [class.is-invalid]="solicitudForm.controls.colonia.invalid && solicitudForm.controls.colonia.touched">
@@ -127,23 +129,55 @@
                                 obligatoria.</div>
                             }
                         </div>
-                        <div class="col-md-3">
+
+                        <div class="col-md-4">
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-mailbox"></i></span>
                                 <input type="text" class="form-control" id="cp" formControlName="cp" placeholder="C.P."
+                                    maxlength="5"
                                     [class.is-invalid]="solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched">
                             </div>
                             @if (solicitudForm.controls.cp.invalid && solicitudForm.controls.cp.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Código postal de 5 dígitos obligatorio.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Código postal de
+                                5 dígitos obligatorio.
+                            </div>
                             }
                         </div>
-                        <div class="col-md-4">
-                            <input type="text" class="form-control" id="municipio" formControlName="municipio"
-                                placeholder="Municipio"
-                                [class.is-invalid]="solicitudForm.controls.municipio.invalid && solicitudForm.controls.municipio.touched">
+
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-map"></i></span>
+                                <select class="form-select" id="estado" formControlName="estado"
+                                    [class.is-invalid]="solicitudForm.controls.estado.invalid && solicitudForm.controls.estado.touched">
+                                    <option value="" disabled>Seleccione un estado...</option>
+                                    @for (edo of estadosMexico(); track edo) {
+                                    <option [value]="edo">{{ edo }}</option>
+                                    }
+                                </select>
+                            </div>
+                            @if (solicitudForm.controls.estado.invalid && solicitudForm.controls.estado.touched) {
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Selecciona un
+                                estado.</div>
+                            }
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo-alt-fill"></i></span>
+                                <select class="form-select" id="municipio" formControlName="municipio"
+                                    [class.is-invalid]="solicitudForm.controls.municipio.invalid && solicitudForm.controls.municipio.touched">
+                                    <option value="" disabled>
+                                        {{ estadoSeleccionado() ? 'Seleccione un municipio...' : 'Primero seleccione un
+                                        estado...' }}
+                                    </option>
+                                    @for (mun of municipiosDisponibles(); track mun) {
+                                    <option [value]="mun">{{ mun }}</option>
+                                    }
+                                </select>
+                            </div>
                             @if (solicitudForm.controls.municipio.invalid && solicitudForm.controls.municipio.touched) {
-                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Municipio
-                                obligatorio.</div>
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Selecciona un
+                                municipio.</div>
                             }
                         </div>
                     </div>
@@ -273,8 +307,9 @@
                             <label for="nivel" class="form-label">
                                 <i class="bi bi-diagram-2 me-1"></i> Nivel Escolar *
                             </label>
-                            <select class="form-select shadow-sm" id="nivel" formControlName="nivel">
-                                <option value="" selected disabled>Seleccione nivel...</option>
+                            <select class="form-select shadow-sm" id="nivel" formControlName="nivel"
+                                [class.is-invalid]="solicitudForm.controls.nivel.invalid && solicitudForm.controls.nivel.touched">
+                                <option value="" disabled>Seleccione nivel...</option>
                                 <option value="prescolar">Preescolar</option>
                                 <option value="primaria">Primaria</option>
                                 <option value="secundaria">Secundaria</option>
@@ -290,17 +325,37 @@
 
                         <div class="col-md-4">
                             <label for="grado" class="form-label">
-                                <i class="bi bi-award me-1"></i> Grado o Carrera *
+                                <i class="bi bi-award me-1"></i> Grado / Semestre *
                             </label>
                             <input type="text" class="form-control shadow-sm" id="grado" formControlName="grado"
-                                placeholder="Ej. 3er Año / Biología"
+                                [placeholder]="esLicenciatura() ? 'Ej. 5to Semestre' : 'Ej. 3er Grado / 2do Semestre'"
                                 [class.is-invalid]="solicitudForm.controls.grado.invalid && solicitudForm.controls.grado.touched">
                             @if (solicitudForm.controls.grado.invalid && solicitudForm.controls.grado.touched) {
                             <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> El grado o
-                                carrera es obligatorio.</div>
+                                semestre es obligatorio.
+                            </div>
+                            }
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="carrera" class="form-label">
+                                <i class="bi bi-mortarboard-fill me-1"></i> Carrera
+                                @if (esLicenciatura()) { <span>*</span> }
+                            </label>
+                            <input type="text" class="form-control shadow-sm" id="carrera" formControlName="carrera"
+                                [placeholder]="esLicenciatura() ? 'Ej. Biología, Arquitectura...' : 'Solo para Licenciatura'"
+                                [class.is-invalid]="solicitudForm.controls.carrera.enabled && solicitudForm.controls.carrera.invalid && solicitudForm.controls.carrera.touched">
+                            @if (!esLicenciatura()) {
+                            <small class="form-hint">Se activa al seleccionar Licenciatura.</small>
+                            }
+                            @if (solicitudForm.controls.carrera.enabled && solicitudForm.controls.carrera.invalid &&
+                            solicitudForm.controls.carrera.touched) {
+                            <div class="field-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Ingresa el
+                                nombre de la carrera.</div>
                             }
                         </div>
                     </div>
+
                 </div>
 
                 <!-- Sección: Detalles del Servicio -->
@@ -309,14 +364,6 @@
                         <div class="d-flex align-items-center">
                             <span class="step-badge"><i class="bi bi-calendar-event"></i></span>
                             <span class="ms-3">Detalles del Servicio</span>
-                        </div>
-                    </div>
-
-                    <div class="alert alert-success d-flex align-items-center border-0 shadow-sm mb-4" role="alert">
-                        <i class="bi bi-info-circle-fill fs-4 me-3"></i>
-                        <div>
-                            <strong>Nota importante:</strong> El cupo mínimo es de 10 personas y máximo de 60 por día.
-                            Los docentes acompañantes no pagan. El anticipo obligatorio es del 50%.
                         </div>
                     </div>
 
@@ -350,7 +397,8 @@
                                 <h2 class="accordion-header">
                                     <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse"
                                         data-bs-target="#collapseVisitas" aria-expanded="true">
-                                        <i class="bi bi-geo-alt-fill me-2"></i> Visitas Generales (1h 15m - 1.5h)
+                                        <i class="bi bi-geo-alt-fill me-2"></i> Visitas Generales (1 h 15 min – 1 h 30
+                                        min)
                                     </button>
                                 </h2>
                                 <div id="collapseVisitas" class="accordion-collapse collapse show"
@@ -375,7 +423,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Visita Guiada</h6>
                                                             <span class="badge bg-success rounded-pill">$30.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -393,10 +441,17 @@
                                                                     <p class="small text-muted mb-2">¡Conoce las plantas
                                                                         del Estado de Puebla, mientras recorres el
                                                                         Jardín Botánico!</p>
-                                                                    <span
-                                                                        class="badge bg-white border text-dark me-1"><i
-                                                                            class="bi bi-clock me-1"></i>1 h 15
-                                                                        min</span>
+
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora 15
+                                                                            min
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i class="bi bi-mortarboard me-1"></i>
+                                                                            Todo público
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -424,7 +479,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Visita Temática</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -455,6 +510,43 @@
                                                     </div>
                                                 </div>
                                             </label>
+                                            <!-- Justo después de </label> de Visita Temática, dentro de <div class="service-option mb-2"> -->
+                                            @if (solicitudForm.controls.servicios.value.includes('visita_tematica')) {
+                                            <div class="suboptions-box mt-2 p-3 rounded-3">
+                                                <label class="form-label small fw-bold mb-2">
+                                                    <i class="bi bi-list-ul me-1"></i> Selecciona el tema de tu Visita
+                                                    Temática *
+                                                </label>
+
+                                                <div class="d-flex flex-column gap-2">
+                                                    @for (tema of opcionesVisitaTematica; track tema.id) {
+                                                    <label
+                                                        class="suboption-item d-flex align-items-center justify-content-between p-2 rounded border bg-white"
+                                                        [for]="'tema_' + tema.id">
+                                                        <div class="form-check mb-0">
+                                                            <input class="form-check-input" type="radio"
+                                                                formControlName="tema_visita_tematica"
+                                                                [id]="'tema_' + tema.id" [value]="tema.id">
+                                                            <span class="form-check-label fw-semibold">{{ tema.titulo
+                                                                }}</span>
+                                                            <p class="small text-muted mb-2">Agregar descripción del
+                                                                tema</p>
+                                                        </div>
+                                                        <span class="badge bg-light text-dark border">{{ tema.nivel
+                                                            }}</span>
+                                                    </label>
+                                                    }
+                                                </div>
+
+                                                @if (solicitudForm.controls.tema_visita_tematica.invalid &&
+                                                solicitudForm.controls.tema_visita_tematica.touched) {
+                                                <div class="field-error mt-2">
+                                                    <i class="bi bi-exclamation-circle-fill me-1"></i> Debes elegir uno
+                                                    de los 3 temas de la Visita Temática.
+                                                </div>
+                                                }
+                                            </div>
+                                            }
                                         </div>
                                     </div>
                                 </div>
@@ -466,7 +558,8 @@
                                     <button class="accordion-button collapsed fw-bold" type="button"
                                         data-bs-toggle="collapse" data-bs-target="#collapseGenerales"
                                         aria-expanded="false">
-                                        <i class="bi bi-book-half me-2"></i> Talleres Generales (1 hora)
+                                        <i class="bi bi-book-half me-2"></i> Talleres Generales (1 hora · No incluye
+                                        visita guiada)
                                     </button>
                                 </h2>
                                 <div id="collapseGenerales" class="accordion-collapse collapse"
@@ -492,7 +585,7 @@
                                                             <h6 class="mb-0 fw-bold">Conociendo y conservando el medio
                                                                 ambiente</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -511,6 +604,22 @@
                                                                         ecosistema, cuál es el impacto que el ser humano
                                                                         tiene sobre ellos y súmate a las soluciones para
                                                                         cuidar nuestro medio ambiente.</p>
+
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i
+                                                                                class="bi bi-mortarboard me-1"></i>Secundaria
+                                                                            y Bachillerato
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -538,7 +647,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Crea tu herbario</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -557,6 +666,21 @@
                                                                         herbario, cuáles son las características de los
                                                                         ejemplares que albergan y su importancia para el
                                                                         conocimiento de nuestro mundo.</p>
+
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i class="bi bi-mortarboard me-1"></i>3°
+                                                                            Primaria a nivel medio superior
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -584,7 +708,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">De fósiles y plantas</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -602,6 +726,22 @@
                                                                     <p class="small text-muted mb-2">Conocer la
                                                                         importancia del registro fósil para descubrir
                                                                         los seres vivos que habitaron en el pasado.</p>
+
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i
+                                                                                class="bi bi-mortarboard me-1"></i>Primaria,
+                                                                            secundaria y bachillerato
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -629,7 +769,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">El detective botánico</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -649,6 +789,21 @@
                                                                         distinguir cuáles son las características que
                                                                         hacen a las plantas seres vivos tan diferentes
                                                                         de los demás.</p>
+
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i class="bi bi-mortarboard me-1"></i>3°
+                                                                            Preescolar a 3° Primaria
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -676,7 +831,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Horticultura</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -694,6 +849,21 @@
                                                                     <p class="small text-muted mb-2">Aprender a cultivar
                                                                         hortalizas para fomentar la autoproducción de
                                                                         estos alimentos.</p>
+
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i class="bi bi-mortarboard me-1"></i>De
+                                                                            preescolar a nivel superior
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -721,7 +891,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Insectos</h6>
                                                             <span class="badge bg-success rounded-pill">$99.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -740,6 +910,22 @@
                                                                     <p class="small text-muted mb-2">Diferenciar a los
                                                                         insectos de otros organismos y conocer las
                                                                         formas en que se relacionan con las plantas.</p>
+
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i
+                                                                                class="bi bi-mortarboard me-1"></i>Primaria,
+                                                                            secundaria y bachillerato
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -767,7 +953,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Lombricomposta</h6>
                                                             <span class="badge bg-success rounded-pill">$125.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -787,6 +973,20 @@
                                                                         existen alternativas para aprovechar los restos
                                                                         orgánicos y disminuir la generación de basura.
                                                                     </p>
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i class="bi bi-mortarboard me-1"></i>4°
+                                                                            Primaria a nivel superior
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -814,7 +1014,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Terrarios (un mini jardín)</h6>
                                                             <span class="badge bg-success rounded-pill">$145.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -833,6 +1033,22 @@
                                                                     <p class="small text-muted mb-2">Conocer de forma
                                                                         sencilla los ecosistemas que existen en nuestro
                                                                         país para valorar la biodiversidad mexicana.</p>
+
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>1 hora
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i
+                                                                                class="bi bi-mortarboard me-1"></i>Preescolar
+                                                                            a nivel superior
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -850,7 +1066,8 @@
                                     <button class="accordion-button collapsed fw-bold" type="button"
                                         data-bs-toggle="collapse" data-bs-target="#collapseEspeciales"
                                         aria-expanded="false">
-                                        <i class="bi bi-star-fill me-2 icon-star"></i> Talleres Especiales (2 horas)
+                                        <i class="bi bi-star-fill me-2 icon-star"></i> Talleres Especiales (2 horas · No
+                                        incluye visita guiada)
                                     </button>
                                 </h2>
                                 <div id="collapseEspeciales" class="accordion-collapse collapse"
@@ -875,7 +1092,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Colecta de plantas</h6>
                                                             <span class="badge bg-success rounded-pill">$190.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -894,6 +1111,21 @@
                                                                         metodología para crear una colección científica
                                                                         de plantas y revisar las técnicas para realizar
                                                                         colectas, prensado y fijación de plantas.</p>
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>2 horas
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i
+                                                                                class="bi bi-mortarboard me-1"></i>Técnico
+                                                                            y Profesional
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -921,7 +1153,7 @@
                                                             class="d-flex justify-content-between align-items-center mb-1">
                                                             <h6 class="mb-0 fw-bold">Plantas medicinales</h6>
                                                             <span class="badge bg-success rounded-pill">$190.00
-                                                                MXN</span>
+                                                                MXN por persona</span>
                                                         </div>
                                                         <button
                                                             class="btn btn-sm btn-link p-0 text-decoration-none text-muted collapsed mt-1"
@@ -941,6 +1173,21 @@
                                                                         procesos más importantes para la colecta, el
                                                                         secado y el almacenado de plantas medicinales,
                                                                         así como las técnicas de cultivo.</p>
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        <span class="badge bg-white border text-dark">
+                                                                            <i class="bi bi-clock me-1"></i>2 horas
+                                                                        </span>
+                                                                        <span class="badge bg-secondary">
+                                                                            <i
+                                                                                class="bi bi-mortarboard me-1"></i>Bachillerato,
+                                                                            Técnico y Profesional
+                                                                        </span>
+                                                                        <span
+                                                                            class="badge bg-warning-subtle text-dark border border-warning">
+                                                                            <i class="bi bi-info-circle me-1"></i>No
+                                                                            incluye visita guiada
+                                                                        </span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -991,75 +1238,174 @@
                         </div>
                     </div>
 
+                    <!-- Contadores principales: N° Grupos, Total de Alumnos (editable), Maestros y Padres -->
                     <div class="row g-3 mb-4 group-counter">
                         <div class="col-6 col-md-3">
                             <label for="num_grupos" class="form-label form-label-secondary">
-                                <i class="bi bi-collection me-1"></i> N° Grupos
+                                <i class="bi bi-collection me-1"></i> N° Grupos *
                             </label>
                             <input type="number" class="form-control text-center" id="num_grupos"
-                                formControlName="num_grupos" min="1" step="1" (keydown)="evitarNegativos($event)"
-                                (input)="sanitizarPositivo('num_grupos', 1)"
+                                formControlName="num_grupos" min="1" max="20" step="1"
+                                (keydown)="evitarNegativos($event)" (input)="sanitizarPositivo('num_grupos', 1)"
                                 [class.is-invalid]="solicitudForm.controls.num_grupos.invalid && solicitudForm.controls.num_grupos.touched">
                             @if (solicitudForm.controls.num_grupos.invalid && solicitudForm.controls.num_grupos.touched)
                             {
-                            <div class="field-error text-center"><i class="bi bi-exclamation-circle-fill me-1"></i>
-                                Mínimo 1 grupo.</div>
-                            }
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <label for="estudiantes_grupo" class="form-label form-label-secondary">
-                                <i class="bi bi-people me-1"></i> Alumnos/Grp
-                            </label>
-                            <input type="number" class="form-control text-center" id="estudiantes_grupo"
-                                formControlName="estudiantes_grupo" min="1" step="1" (keydown)="evitarNegativos($event)"
-                                (input)="sanitizarPositivo('estudiantes_grupo', 1)"
-                                [class.is-invalid]="solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched">
-                            @if (solicitudForm.controls.estudiantes_grupo.invalid && solicitudForm.controls.estudiantes_grupo.touched) {
                             <div class="field-error text-center">
-                                <i class="bi bi-exclamation-circle-fill me-1"></i>
-                                @if (solicitudForm.controls.estudiantes_grupo.errors?.['max']) { Máximo 60 alumnos por grupo. }
-                                @else { Mínimo 10 alumnos por grupo. }
+                                <i class="bi bi-exclamation-circle-fill me-1"></i> Entre 1 y 20 grupos.
                             </div>
                             }
                         </div>
+
+                        <div class="col-6 col-md-3">
+                            <label for="total_alumnos" class="form-label form-label-secondary">
+                                <i class="bi bi-hash me-1"></i> Total de Estudiantes *
+                            </label>
+                            <input type="number" class="form-control text-center fw-semibold" id="total_alumnos"
+                                formControlName="total_alumnos" min="10" max="300" step="1"
+                                (keydown)="evitarNegativos($event)" (input)="sanitizarPositivo('total_alumnos', 0)"
+                                [class.is-invalid]="(solicitudForm.controls.total_alumnos.invalid && solicitudForm.controls.total_alumnos.touched) || (solicitudForm.controls.total_alumnos.touched && !coincidenAlumnos())">
+                            @if (solicitudForm.controls.total_alumnos.invalid &&
+                            solicitudForm.controls.total_alumnos.touched) {
+                            <div class="field-error text-center">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                @if (solicitudForm.controls.total_alumnos.errors?.['max']) { Máximo 300 estudiantes. }
+                                @else { Mínimo 10 estudiantes. }
+                            </div>
+                            }
+                        </div>
+
                         <div class="col-6 col-md-3">
                             <label for="num_maestros" class="form-label form-label-secondary">
                                 <i class="bi bi-person-video3 me-1"></i> Maestros
                             </label>
                             <input type="number" class="form-control text-center" id="num_maestros"
-                                formControlName="num_maestros" min="0" step="1" (keydown)="evitarNegativos($event)"
-                                (input)="sanitizarPositivo('num_maestros', 0)"
+                                formControlName="num_maestros" min="0" max="20" step="1"
+                                (keydown)="evitarNegativos($event)" (input)="sanitizarPositivo('num_maestros', 0)"
                                 [class.is-invalid]="solicitudForm.controls.num_maestros.invalid && solicitudForm.controls.num_maestros.touched">
                             @if (solicitudForm.controls.num_maestros.invalid &&
                             solicitudForm.controls.num_maestros.touched) {
-                            <div class="field-error text-center"><i class="bi bi-exclamation-circle-fill me-1"></i>
-                                Mínimo 0 maestros.</div>
+                            <div class="field-error text-center">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i> Mínimo 0 maestros.
+                            </div>
                             }
                         </div>
+
                         <div class="col-6 col-md-3">
                             <label for="num_padres" class="form-label form-label-secondary">
                                 <i class="bi bi-person-hearts me-1"></i> Padres
                             </label>
                             <input type="number" class="form-control text-center" id="num_padres"
-                                formControlName="num_padres" min="0" step="1" (keydown)="evitarNegativos($event)"
-                                (input)="sanitizarPositivo('num_padres', 0)"
+                                formControlName="num_padres" min="0" max="50" step="1"
+                                (keydown)="evitarNegativos($event)" (input)="sanitizarPositivo('num_padres', 0)"
                                 [class.is-invalid]="solicitudForm.controls.num_padres.invalid && solicitudForm.controls.num_padres.touched">
                             @if (solicitudForm.controls.num_padres.invalid && solicitudForm.controls.num_padres.touched)
                             {
-                            <div class="field-error text-center"><i class="bi bi-exclamation-circle-fill me-1"></i>
-                                Mínimo 0 padres.</div>
+                            <div class="field-error text-center">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i> Mínimo 0 padres.
+                            </div>
                             }
                         </div>
                     </div>
 
-                    <!-- Totales -->
+                    <!-- NUEVA SECCIÓN: Especificación de Grupos y Nº de Estudiantes por Grupo -->
+                    <div class="grupos-detalle-box mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <label class="form-label fw-bold mb-0">
+                                    <i class="bi bi-people-fill me-1"></i> Nº de Estudiantes por Grupo *
+                                </label>
+                                <small class="form-hint mt-0">
+                                    Especifica el grado y cantidad de estudiantes de cada grupo (mínimo 10 personas por
+                                    grupo).
+                                </small>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill px-3 py-2" [class.bg-success]="coincidenAlumnos()"
+                                    [class.bg-danger]="!coincidenAlumnos()">
+                                    <i class="bi me-1" [class.bi-check-circle-fill]="coincidenAlumnos()"
+                                        [class.bi-exclamation-triangle-fill]="!coincidenAlumnos()"></i>
+                                    Suma de grupos: {{ sumaAlumnosGrupos() }} / {{ totalAlumnos() }} alumnos
+                                </span>
+                            </div>
+                        </div>
+
+                        <div formArrayName="detalle_grupos" class="d-flex flex-column gap-2">
+                            @for (grupo of detalleGrupos.controls; track $index) {
+                            <div [formGroupName]="$index" class="grupo-row row g-2 align-items-start p-2 rounded-3">
+                                <div class="col-12 col-md-2 d-flex align-items-center pt-md-2">
+                                    <span
+                                        class="badge bg-success-subtle text-success border border-success-subtle w-100 py-2">
+                                        Grupo {{ $index + 1 }}
+                                    </span>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label [for]="'grupo_grado_' + $index" class="form-label small mb-1">
+                                        Grado / Descripción del grupo *
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm"
+                                        [id]="'grupo_grado_' + $index" formControlName="grado"
+                                        placeholder="Ej. 1ro de Primaria, 3ro de Secundaria..."
+                                        [class.is-invalid]="grupo.get('grado')?.invalid && grupo.get('grado')?.touched">
+                                    @if (grupo.get('grado')?.invalid && grupo.get('grado')?.touched) {
+                                    <div class="field-error">
+                                        <i class="bi bi-exclamation-circle-fill me-1"></i> Indica el grado de este
+                                        grupo.
+                                    </div>
+                                    }
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label [for]="'grupo_alumnos_' + $index" class="form-label small mb-1">
+                                        Estudiantes en el grupo (mín. 10) *
+                                    </label>
+                                    <input type="number" class="form-control form-control-sm text-center fw-semibold"
+                                        [id]="'grupo_alumnos_' + $index" formControlName="alumnos" min="10" max="60"
+                                        step="1" (keydown)="evitarNegativos($event)"
+                                        (input)="sanitizarAlumnosGrupo($index)"
+                                        [class.is-invalid]="grupo.get('alumnos')?.invalid && grupo.get('alumnos')?.touched">
+                                    @if (grupo.get('alumnos')?.invalid && grupo.get('alumnos')?.touched) {
+                                    <div class="field-error">
+                                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                        @if (grupo.get('alumnos')?.errors?.['max']) { Máximo 60 estudiantes por grupo. }
+                                        @else { No puede haber grupos con menos de 10 personas. }
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+                            }
+                        </div>
+
+                        @if (!coincidenAlumnos()) {
+                        <div
+                            class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 mb-0 py-2 px-3 border-0 shadow-sm">
+                            <div class="small fw-semibold">
+                                <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                                La suma de estudiantes en los grupos (<strong>{{ sumaAlumnosGrupos() }}</strong>) no
+                                coincide con el
+                                <strong># Total de Estudiantes ({{ totalAlumnos() }})</strong>. Ajusta los valores para
+                                continuar.
+                            </div>
+                            @if (sumaAlumnosGrupos() >= 10) {
+                            <button type="button" class="btn btn-sm btn-outline-danger fw-semibold"
+                                (click)="igualarTotalConGrupos()">
+                                <i class="bi bi-arrow-repeat me-1"></i> Usar {{ sumaAlumnosGrupos() }} como Total de
+                                Estudiantes
+                            </button>
+                            }
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Totales (calculados con Total de Alumnos + Padres) -->
                     <div class="row g-3 mb-4 totales-box">
                         <div class="col-md-4">
-                            <label for="total_estudiantes" class="form-label small fw-bold mb-1">
-                                <i class="bi bi-hash me-1"></i> Total de Alumnos
+                            <label for="total_pagantes" class="form-label small fw-bold mb-1">
+                                <i class="bi bi-people me-1"></i> Personas que Pagan (Estudiantes + Padres)
                             </label>
-                            <input type="text" class="form-control bg-white text-center fw-semibold"
-                                id="total_estudiantes" readonly [value]="totalAlumnos()">
+                            <input type="text" class="form-control bg-white text-center fw-semibold" id="total_pagantes"
+                                readonly [value]="totalPagantes()">
                         </div>
                         <div class="col-md-4">
                             <label for="monto_total" class="form-label small fw-bold mb-1 text-success">
@@ -1151,58 +1497,93 @@
                     </div>
 
                     <div class="row g-4">
+                        <!-- NUEVA: Política 1 -->
+                        <div class="col-md-6">
+                            <div class="terms-card terms-card--success h-100">
+                                <h5 class="terms-card__title">
+                                    <i class="bi bi-calendar2-week me-2"></i>Anticipación de la solicitud
+                                </h5>
+                                <p class="terms-card__text">
+                                    Entregar este formato mínimo <strong>dos semanas antes</strong> de su visita
+                                    (o enviarlo al correo
+                                    <a class="info-box__link fw-semibold" href="mailto:jardin.botanico@correo.buap.mx">
+                                        jardin.botanico&#64;correo.buap.mx
+                                    </a>).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Política 4 (ya existente) -->
                         <div class="col-md-6">
                             <div class="terms-card terms-card--success h-100">
                                 <h5 class="terms-card__title"><i class="bi bi-arrow-repeat me-2"></i>Cambios en la
                                     reservación</h5>
                                 <p class="terms-card__text">
                                     Si realiza cambios en su reservación, envíe nuevamente el formato actualizado al
-                                    mismo correo.
-                                    Asegúrese de recibir confirmación de que el cambio fue autorizado.
+                                    mismo correo y asegúrese de recibir confirmación de que se haya recibido y
+                                    autorizado.
                                 </p>
                             </div>
                         </div>
 
+                        <!-- Política 5 (ya existente) -->
                         <div class="col-md-6">
                             <div class="terms-card terms-card--success h-100">
                                 <h5 class="terms-card__title"><i class="bi bi-clock me-2"></i>Puntualidad</h5>
                                 <p class="terms-card__text">
-                                    Le pedimos llegar a tiempo a su visita. Los minutos de retraso se descontarán del
+                                    Por favor trate de ser puntual, ya que los minutos que llegue tarde se restarán del
                                     tiempo total de su servicio.
                                 </p>
                             </div>
                         </div>
 
+                        <!-- Política 6 (ya existente) -->
                         <div class="col-md-6">
                             <div class="terms-card terms-card--success h-100">
                                 <h5 class="terms-card__title"><i class="bi bi-file-earmark-text me-2"></i>Código de
                                     comportamiento</h5>
                                 <p class="terms-card__text">
-                                    Antes de su visita, lea el <strong>Código de Comportamiento</strong> y
-                                    <strong>Recomendaciones</strong>
-                                    que se incluye en las siguientes secciones de este documento.
+                                    Favor de leer el <strong>Código de Comportamiento</strong> y las
+                                    <strong>Recomendaciones</strong> incluidas en las siguientes secciones antes de su
+                                    visita.
                                 </p>
                             </div>
                         </div>
 
+                        <!-- NUEVA: Política 7 -->
                         <div class="col-md-6">
-                            <div class="terms-card terms-card--danger h-100">
-                                <h5 class="terms-card__title"><i
-                                        class="bi bi-exclamation-triangle-fill me-2"></i>Política antisoborno BUAP</h5>
+                            <div class="terms-card terms-card--success h-100">
+                                <h5 class="terms-card__title">
+                                    <i class="bi bi-cloud-sun me-2"></i>Preparación según el clima
+                                </h5>
                                 <p class="terms-card__text">
-                                    De acuerdo con la <strong>Política de Calidad antisoborno</strong> de la BUAP, queda
-                                    estrictamente
-                                    prohibido ofrecer propinas, regalos u obsequios de cualquier tipo al personal.
+                                    Venir preparados según el clima: <strong>gorra, repelente, bloqueador, agua,
+                                        sombrilla, zapato de lluvia y ropa cómoda</strong>.
                                 </p>
                             </div>
                         </div>
 
+                        <!-- ACTUALIZADA: Política 9 -->
                         <div class="col-md-6">
                             <div class="terms-card terms-card--success h-100">
                                 <h5 class="terms-card__title"><i class="bi bi-receipt me-2"></i>Facturación</h5>
                                 <p class="terms-card__text">
                                     Si requiere factura, favor de notificarlo y envíe su constancia de situación fiscal
-                                    y el uso de CFDI.
+                                    y uso de CFDI. <strong>En caso de ser institución BUAP, traer su formato de
+                                        consolidación debidamente llenado.</strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Política 8 (en col-12 para cerrar la cuadrícula simétrica) -->
+                        <div class="col-12">
+                            <div class="terms-card terms-card--danger h-100">
+                                <h5 class="terms-card__title"><i
+                                        class="bi bi-exclamation-triangle-fill me-2"></i>Política antisoborno BUAP
+                                </h5>
+                                <p class="terms-card__text">
+                                    Por <strong>Política de Calidad Antisoborno BUAP</strong>, quedan estrictamente
+                                    prohibidas las propinas, regalos u obsequios de cualquier tipo a nuestro personal.
                                 </p>
                             </div>
                         </div>
