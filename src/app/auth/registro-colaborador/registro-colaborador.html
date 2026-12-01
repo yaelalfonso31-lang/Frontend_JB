@@ -7,7 +7,8 @@
     <header class="encabezado-institucional">
       <div class="header-brand">
         <h1>Registro de Colaborador</h1>
-        <img ngSrc="assets/logo.jpg" width="74" height="60" alt="Logo Jardín Botánico" class="logo-institucional" priority>
+        <img ngSrc="assets/logo.jpg" width="74" height="60" alt="Logo Jardín Botánico" class="logo-institucional"
+          priority>
       </div>
     </header>
 
@@ -73,7 +74,8 @@
               @else if (registerForm.controls.nombreCompleto.errors?.['faltaApellido']) {
               <span>Escribe al menos un nombre y un apellido (Ej. Carlos Mendoza).</span>
               }
-              @else if (registerForm.controls.nombreCompleto.errors?.['nombreInvalido'] || registerForm.controls.nombreCompleto.errors?.['minlength']) {
+              @else if (registerForm.controls.nombreCompleto.errors?.['nombreInvalido'] ||
+              registerForm.controls.nombreCompleto.errors?.['minlength']) {
               <span>Ingresa solo letras y evita espacios dobles o números.</span>
               }
             </div>
@@ -100,8 +102,10 @@
               @if (registerForm.controls.email.errors?.['required']) {
               <span>El correo electrónico es obligatorio.</span>
               }
-              @else if (registerForm.controls.email.errors?.['emailInvalido'] || registerForm.controls.email.errors?.['email']) {
-              <span>Ingresa un correo válido con su dominio completo (ejemplo: usuario@correo.buap.mx o usuario@gmail.com).</span>
+              @else if (registerForm.controls.email.errors?.['emailInvalido'] ||
+              registerForm.controls.email.errors?.['email']) {
+              <span>Ingresa un correo válido con su dominio completo (ejemplo: usuario@correo.buap.mx o
+                usuario@gmail.com).</span>
               }
             </div>
             }
@@ -139,12 +143,10 @@
             </label>
             <div class="input-group">
               <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
-              <input id="password" [type]="mostrarPassword() ? 'text' : 'password'"
-                formControlName="password" class="form-control" placeholder="Mínimo 8 caracteres"
-                autocomplete="new-password"
+              <input id="password" [type]="mostrarPassword() ? 'text' : 'password'" formControlName="password"
+                class="form-control" placeholder="Mínimo 8 caracteres" autocomplete="new-password"
                 [class.is-invalid]="registerForm.controls.password.invalid && registerForm.controls.password.touched">
-              <button type="button" class="btn-toggle-password"
-                (click)="mostrarPassword.set(!mostrarPassword())"
+              <button type="button" class="btn-toggle-password" (click)="mostrarPassword.set(!mostrarPassword())"
                 [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
                 <i class="fa-solid" [class.fa-eye]="!mostrarPassword()" [class.fa-eye-slash]="mostrarPassword()"></i>
               </button>
@@ -191,11 +193,10 @@
             <div class="input-group">
               <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
               <input id="confirmPassword" [type]="mostrarConfirm() ? 'text' : 'password'"
-                formControlName="confirmPassword" class="form-control"
-                placeholder="Repite tu contraseña" autocomplete="new-password"
+                formControlName="confirmPassword" class="form-control" placeholder="Repite tu contraseña"
+                autocomplete="new-password"
                 [class.is-invalid]="(registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.invalid) || (registerForm.errors?.['mismatch'] && registerForm.controls.confirmPassword.touched)">
-              <button type="button" class="btn-toggle-password"
-                (click)="mostrarConfirm.set(!mostrarConfirm())"
+              <button type="button" class="btn-toggle-password" (click)="mostrarConfirm.set(!mostrarConfirm())"
                 [attr.aria-label]="mostrarConfirm() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
                 <i class="fa-solid" [class.fa-eye]="!mostrarConfirm()" [class.fa-eye-slash]="mostrarConfirm()"></i>
               </button>
@@ -227,8 +228,7 @@
           <!-- Aceptar términos -->
           <div class="mb-4 terms-box">
             <div class="form-check">
-              <input class="form-check-input" type="checkbox" id="aceptaTerminos"
-                formControlName="aceptaTerminos"
+              <input class="form-check-input" type="checkbox" id="aceptaTerminos" formControlName="aceptaTerminos"
                 [class.is-invalid]="registerForm.controls.aceptaTerminos.invalid && registerForm.controls.aceptaTerminos.touched">
               <label class="form-check-label" for="aceptaTerminos">
                 <i class="fa-solid fa-file-contract me-1"></i>

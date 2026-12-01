@@ -5,13 +5,13 @@
     <header class="encabezado-institucional">
       <div class="header-brand">
         <div class="d-flex align-items-center gap-3">
-          <img src="assets/logo-BUAP.jpg" alt="Logo BUAP" class="logo-institucional" />
+          <img src="assets/logo-BUAP.webp" alt="Logo BUAP" class="logo-institucional" />
           <div>
             <h1>Jardín Botánico Universitario</h1>
             <span class="subtitulo-header">Área de Educación y Divulgación — Evaluación de Servicios</span>
           </div>
         </div>
-        <img src="assets/logo.jpg" alt="Logo Jardín Botánico" class="logo-institucional"  />
+        <img src="assets/logo.webp" alt="Logo Jardín Botánico" class="logo-institucional" />
       </div>
     </header>
 
@@ -35,8 +35,10 @@
               <div class="folio-box">
                 <label for="folioInput" class="folio-label mb-1">FOLIO OPERATIVO</label>
                 <div class="input-group input-group-sm">
-                  <input id="folioInput" type="text" class="form-control fw-bold text-success" formControlName="folio" placeholder="Ej. BUAP-EVAL-001" />
-                  <button type="button" class="btn btn-outline-success" (click)="buscarPorFolio()" title="Cargar registro guardado">
+                  <input id="folioInput" type="text" class="form-control fw-bold text-success" formControlName="folio"
+                    placeholder="Ej. BUAP-EVAL-001" />
+                  <button type="button" class="btn btn-outline-success" (click)="buscarPorFolio()"
+                    title="Cargar registro guardado">
                     <i class="fa-solid fa-magnifying-glass"></i>
                   </button>
                 </div>
@@ -58,31 +60,41 @@
             </div>
 
             <div class="col-md-8">
-              <label for="nombreEscuela" class="form-label">Nombre de la Escuela / Institución <span class="req">*</span></label>
-              <input id="nombreEscuela" type="text" class="form-control" formControlName="nombreEscuela" placeholder="Ej. Escuela Primaria Benito Juárez" />
+              <label for="nombreEscuela" class="form-label">Nombre de la Escuela / Institución <span
+                  class="req">*</span></label>
+              <input id="nombreEscuela" type="text" class="form-control" formControlName="nombreEscuela"
+                placeholder="Ej. Escuela Primaria Benito Juárez" />
             </div>
 
             <!-- CAMPO DINÁMICO DE INSTRUCTORES -->
             @if (tipoServicioSeleccionado === 'visita_guiada') {
-              <div class="col-12">
-                <label for="instructorVisita" class="form-label">Instructor del Recorrido <span class="req">*</span></label>
-                <input id="instructorVisita" type="text" class="form-control" formControlName="instructorVisita" placeholder="Nombre completo del instructor" />
-              </div>
+            <div class="col-12">
+              <label for="instructorVisita" class="form-label">Instructor del Recorrido <span
+                  class="req">*</span></label>
+              <input id="instructorVisita" type="text" class="form-control" formControlName="instructorVisita"
+                placeholder="Nombre completo del instructor" />
+            </div>
             } @else if (tipoServicioSeleccionado === 'taller') {
-              <div class="col-12">
-                <label for="instructorTaller" class="form-label">Instructor del Taller <span class="optional">(si aplica)</span></label>
-                <input id="instructorTaller" type="text" class="form-control" formControlName="instructorTaller" placeholder="Nombre completo del instructor responsable" />
-              </div>
+            <div class="col-12">
+              <label for="instructorTaller" class="form-label">Instructor del Taller <span class="optional">(si
+                  aplica)</span></label>
+              <input id="instructorTaller" type="text" class="form-control" formControlName="instructorTaller"
+                placeholder="Nombre completo del instructor responsable" />
+            </div>
             } @else {
-              <!-- COMBINADO: VISITA + TALLER -->
-              <div class="col-md-6">
-                <label for="instructorVisita" class="form-label">Instructor de la Visita Guiada <span class="req">*</span></label>
-                <input id="instructorVisita" type="text" class="form-control" formControlName="instructorVisita" placeholder="Instructor de recorrido" />
-              </div>
-              <div class="col-md-6">
-                <label for="instructorTaller" class="form-label">Instructor del Taller <span class="optional">(Opcional)</span></label>
-                <input id="instructorTaller" type="text" class="form-control" formControlName="instructorTaller" placeholder="Instructor de taller" />
-              </div>
+            <!-- COMBINADO: VISITA + TALLER -->
+            <div class="col-md-6">
+              <label for="instructorVisita" class="form-label">Instructor de la Visita Guiada <span
+                  class="req">*</span></label>
+              <input id="instructorVisita" type="text" class="form-control" formControlName="instructorVisita"
+                placeholder="Instructor de recorrido" />
+            </div>
+            <div class="col-md-6">
+              <label for="instructorTaller" class="form-label">Instructor del Taller <span
+                  class="optional">(Opcional)</span></label>
+              <input id="instructorTaller" type="text" class="form-control" formControlName="instructorTaller"
+                placeholder="Instructor de taller" />
+            </div>
             }
           </div>
         </section>
@@ -105,13 +117,15 @@
 
             <div class="col-md-8">
               <label for="instructorRevision" class="form-label">Nombre del Instructor Responsable</label>
-              <input id="instructorRevision" type="text" class="form-control" formControlName="instructorRevision" placeholder="Quien verificó los procedimientos" />
+              <input id="instructorRevision" type="text" class="form-control" formControlName="instructorRevision"
+                placeholder="Quien verificó los procedimientos" />
             </div>
           </div>
 
           <div class="mb-3">
             <label for="observaciones" class="form-label">Observaciones</label>
-            <textarea id="observaciones" rows="3" class="form-control" formControlName="observaciones" placeholder="Escriba las eventualidades o notas previas al servicio..."></textarea>
+            <textarea id="observaciones" rows="3" class="form-control" formControlName="observaciones"
+              placeholder="Escriba las eventualidades o notas previas al servicio..."></textarea>
           </div>
         </section>
 
@@ -128,19 +142,22 @@
                 <h3 class="sub-title"><i class="fa-solid fa-bookmark me-2"></i>Asistencia Reservada</h3>
                 <div class="mb-2">
                   <label for="estudiantesReservados" class="form-label small">Estudiantes Reservados</label>
-                  <input id="estudiantesReservados" type="number" min="0" class="form-control" formControlName="estudiantesReservados" />
+                  <input id="estudiantesReservados" type="number" min="0" class="form-control"
+                    formControlName="estudiantesReservados" />
                 </div>
                 <div class="mb-2">
                   <label for="maestrosReservados" class="form-label small">Maestros / Docentes</label>
-                  <input id="maestrosReservados" type="number" min="0" class="form-control" formControlName="maestrosReservados" />
+                  <input id="maestrosReservados" type="number" min="0" class="form-control"
+                    formControlName="maestrosReservados" />
                 </div>
-                
+
                 <!-- OCULTAR PADRES DE FAMILIA SI ES SOLO TALLER -->
                 @if (tipoServicioSeleccionado !== 'taller') {
-                  <div>
-                    <label for="padresReservados" class="form-label small">Padres de Familia</label>
-                    <input id="padresReservados" type="number" min="0" class="form-control" formControlName="padresReservados" />
-                  </div>
+                <div>
+                  <label for="padresReservados" class="form-label small">Padres de Familia</label>
+                  <input id="padresReservados" type="number" min="0" class="form-control"
+                    formControlName="padresReservados" />
+                </div>
                 }
               </div>
             </div>
@@ -151,19 +168,22 @@
                 <h3 class="sub-title"><i class="fa-solid fa-users-between-lines me-2"></i>Asistencia Recibida</h3>
                 <div class="mb-2">
                   <label for="estudiantesRecibidos" class="form-label small">Estudiantes Recibidos</label>
-                  <input id="estudiantesRecibidos" type="number" min="0" class="form-control" formControlName="estudiantesRecibidos" />
+                  <input id="estudiantesRecibidos" type="number" min="0" class="form-control"
+                    formControlName="estudiantesRecibidos" />
                 </div>
                 <div class="mb-2">
                   <label for="maestrosRecibidos" class="form-label small">Maestros / Docentes</label>
-                  <input id="maestrosRecibidos" type="number" min="0" class="form-control" formControlName="maestrosRecibidos" />
+                  <input id="maestrosRecibidos" type="number" min="0" class="form-control"
+                    formControlName="maestrosRecibidos" />
                 </div>
 
                 <!-- OCULTAR PADRES DE FAMILIA SI ES SOLO TALLER -->
                 @if (tipoServicioSeleccionado !== 'taller') {
-                  <div>
-                    <label for="padresRecibidos" class="form-label small">Padres de Familia</label>
-                    <input id="padresRecibidos" type="number" min="0" class="form-control" formControlName="padresRecibidos" />
-                  </div>
+                <div>
+                  <label for="padresRecibidos" class="form-label small">Padres de Familia</label>
+                  <input id="padresRecibidos" type="number" min="0" class="form-control"
+                    formControlName="padresRecibidos" />
+                </div>
                 }
               </div>
             </div>
@@ -180,15 +200,18 @@
                 </div>
                 <div class="mb-2">
                   <label for="adelantoInicio" class="form-label small">Adelanto (minutos)</label>
-                  <input id="adelantoInicio" type="number" min="0" class="form-control" formControlName="adelantoInicio" />
+                  <input id="adelantoInicio" type="number" min="0" class="form-control"
+                    formControlName="adelantoInicio" />
                 </div>
                 <div class="mb-2">
                   <label for="retrasoInicio" class="form-label small">Retraso (minutos)</label>
-                  <input id="retrasoInicio" type="number" min="0" class="form-control" formControlName="retrasoInicio" />
+                  <input id="retrasoInicio" type="number" min="0" class="form-control"
+                    formControlName="retrasoInicio" />
                 </div>
                 <div>
                   <label for="causaInicio" class="form-label small">Causa del Retraso</label>
-                  <input id="causaInicio" type="text" class="form-control" formControlName="causaInicio" placeholder="Ej. Tráfico del autobús" />
+                  <input id="causaInicio" type="text" class="form-control" formControlName="causaInicio"
+                    placeholder="Ej. Tráfico del autobús" />
                 </div>
               </div>
             </div>
@@ -202,11 +225,13 @@
                 </div>
                 <div class="mb-2">
                   <label for="retrasoTermino" class="form-label small">Retraso (minutos)</label>
-                  <input id="retrasoTermino" type="number" min="0" class="form-control" formControlName="retrasoTermino" />
+                  <input id="retrasoTermino" type="number" min="0" class="form-control"
+                    formControlName="retrasoTermino" />
                 </div>
                 <div>
                   <label for="causaTermino" class="form-label small">Causa del Retraso</label>
-                  <input id="causaTermino" type="text" class="form-control" formControlName="causaTermino" placeholder="Ej. Sesión de preguntas extendida" />
+                  <input id="causaTermino" type="text" class="form-control" formControlName="causaTermino"
+                    placeholder="Ej. Sesión de preguntas extendida" />
                 </div>
               </div>
             </div>
@@ -219,12 +244,16 @@
             <i class="fa-solid fa-signature me-2"></i> Firma Electrónica del Instructor
           </h2>
           <p class="section-text small">
-            Firme dentro del recuadro usando su mouse, lápiz óptico o pantalla táctil. Esta firma quedará vinculada legalmente a la marca de tiempo de este registro.
+            Firme dentro del recuadro usando su mouse, lápiz óptico o pantalla táctil. Esta firma quedará vinculada
+            legalmente a la marca de tiempo de este registro.
           </p>
 
           <div class="signature-container">
-            <canvas #signatureCanvas class="signature-canvas" (mousedown)="startDrawing($event)" (mousemove)="draw($event)" (mouseup)="stopDrawing()" (mouseleave)="stopDrawing()" (touchstart)="startDrawingTouch($event)" (touchmove)="drawTouch($event)" (touchend)="stopDrawing()"></canvas>
-            
+            <canvas #signatureCanvas class="signature-canvas" (mousedown)="startDrawing($event)"
+              (mousemove)="draw($event)" (mouseup)="stopDrawing()" (mouseleave)="stopDrawing()"
+              (touchstart)="startDrawingTouch($event)" (touchmove)="drawTouch($event)"
+              (touchend)="stopDrawing()"></canvas>
+
             <div class="signature-actions mt-2">
               <button type="button" class="btn btn-sm btn-outline-danger" (click)="clearSignature()">
                 <i class="fa-solid fa-eraser me-1"></i> Limpiar Firma
@@ -238,13 +267,14 @@
 
         <!-- ACCIONES FINALES -->
         @if (mensajeExito()) {
-          <div class="alert alert-success" role="status">{{ mensajeExito() }}</div>
+        <div class="alert alert-success" role="status">{{ mensajeExito() }}</div>
         }
         @if (mensajeError()) {
-          <div class="alert alert-danger" role="alert">{{ mensajeError() }}</div>
+        <div class="alert alert-danger" role="alert">{{ mensajeError() }}</div>
         }
         <div class="form-actions">
-          <button type="button" class="btn btn-siguiente px-4 py-2" [disabled]="guardando()" (click)="guardarEvaluacion()">
+          <button type="button" class="btn btn-siguiente px-4 py-2" [disabled]="guardando()"
+            (click)="guardarEvaluacion()">
             <i class="fa-solid fa-floppy-disk me-2"></i>
             {{ guardando() ? 'Guardando...' : 'Guardar Evaluación Interna' }}
           </button>

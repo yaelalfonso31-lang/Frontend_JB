@@ -12,7 +12,8 @@
           Jardín Botánico Universitario
         </h1>
         <p class="page-description">
-          Centro botánico por excelencia en Puebla dedicado a la conservación de la flora regional, la investigación científica y la educación ambiental.
+          Centro botánico por excelencia en Puebla dedicado a la conservación de la flora regional, la investigación
+          científica y la educación ambiental.
         </p>
       </div>
       <div class="document-actions">
@@ -25,10 +26,10 @@
       </div>
     </header>
 
-    <!-- HERO INSTITUCIONAL CON IMAGEN DESTACADA (fondoJB2.jpg) -->
+    <!-- HERO INSTITUCIONAL CON IMAGEN DESTACADA (fondoJB2.webp) -->
     <section class="hero-card">
       <div class="hero-card__media">
-        <img src="assets/fondoJB2.jpg" alt="Lago y colecciones del Jardín Botánico Universitario BUAP" />
+        <img src="assets/fondoJB2.webp" alt="Lago y colecciones del Jardín Botánico Universitario BUAP" />
         <span class="hero-badge">
           <i class="bi bi-patch-check-fill"></i> Certificado Internacionalmente
         </span>
@@ -37,23 +38,29 @@
       <div class="hero-card__content">
         <h2>Un espacio vivo de conexión entre la naturaleza y el ser humano</h2>
         <p>
-          El <strong>Jardín Botánico Universitario de la BUAP</strong> resguarda colecciones científicas vivas y de herbario que representan la riqueza florística del Estado de Puebla y de México.
+          El <strong>Jardín Botánico Universitario de la BUAP</strong> resguarda colecciones científicas vivas y de
+          herbario que representan la riqueza florística del Estado de Puebla y de México.
         </p>
         <p>
-          A través de nuestros recorridos guiados, talleres educativos y programas de divulgación, impulsamos una cultura de respeto, conocimiento y conservación activa de los ecosistemas para estudiantes, investigadores y público general.
+          A través de nuestros recorridos guiados, talleres educativos y programas de divulgación, impulsamos una
+          cultura de respeto, conocimiento y conservación activa de los ecosistemas para estudiantes, investigadores y
+          público general.
         </p>
 
         <div class="mision-vision-grid">
           <div class="mv-box">
             <h3><i class="bi bi-compass"></i> Misión</h3>
             <p>
-              Conservar, investigar y difundir la diversidad vegetal regional mediante colecciones científicas y programas educativos de excelencia que promuevan el cuidado ambiental.
+              Conservar, investigar y difundir la diversidad vegetal regional mediante colecciones científicas y
+              programas educativos de excelencia que promuevan el cuidado ambiental.
             </p>
           </div>
           <div class="mv-box">
             <h3><i class="bi bi-eye"></i> Visión</h3>
             <p>
-              Ser un Centro de Estudios y de Investigación de excelencia en la ciencia de las plantas, que gestiona el conocimiento botánico, y genera desarrollo tecnológico con impacto en la conservación y cuidado del ambiente.
+              Ser un Centro de Estudios y de Investigación de excelencia en la ciencia de las plantas, que gestiona el
+              conocimiento botánico, y genera desarrollo tecnológico con impacto en la conservación y cuidado del
+              ambiente.
             </p>
           </div>
         </div>
@@ -69,14 +76,14 @@
 
       <div class="metrics-grid">
         @for (item of acreditaciones; track item.titulo) {
-          <div class="metric-card metric-success">
-            <div class="metric-header">
-              <h3>Acreditación Oficial</h3>
-              <i [class]="item.icono"></i>
-            </div>
-            <div class="acreditacion-titulo">{{ item.titulo }}</div>
-            <p class="metric-label">{{ item.subtitulo }}</p>
+        <div class="metric-card metric-success">
+          <div class="metric-header">
+            <h3>Acreditación Oficial</h3>
+            <i [class]="item.icono"></i>
           </div>
+          <div class="acreditacion-titulo">{{ item.titulo }}</div>
+          <p class="metric-label">{{ item.subtitulo }}</p>
+        </div>
         }
       </div>
     </section>
@@ -92,32 +99,19 @@
         </div>
 
         <div class="filter-tabs">
-          <button
-            type="button"
-            [class.active]="selectedCategory() === 'todas'"
-            (click)="selectedCategory.set('todas')"
-          >
+          <button type="button" [class.active]="selectedCategory() === 'todas'" (click)="selectedCategory.set('todas')">
             Todas ({{ galeria.length }})
           </button>
-          <button
-            type="button"
-            [class.active]="selectedCategory() === 'instalaciones'"
-            (click)="selectedCategory.set('instalaciones')"
-          >
+          <button type="button" [class.active]="selectedCategory() === 'instalaciones'"
+            (click)="selectedCategory.set('instalaciones')">
             Jardín y Flora
           </button>
-          <button
-            type="button"
-            [class.active]="selectedCategory() === 'visitas'"
-            (click)="selectedCategory.set('visitas')"
-          >
+          <button type="button" [class.active]="selectedCategory() === 'visitas'"
+            (click)="selectedCategory.set('visitas')">
             Visitas Guiadas
           </button>
-          <button
-            type="button"
-            [class.active]="selectedCategory() === 'talleres'"
-            (click)="selectedCategory.set('talleres')"
-          >
+          <button type="button" [class.active]="selectedCategory() === 'talleres'"
+            (click)="selectedCategory.set('talleres')">
             Talleres
           </button>
         </div>
@@ -125,19 +119,19 @@
 
       <div class="galeria-grid">
         @for (foto of fotosFiltradas(); track foto.src) {
-          <figure class="foto-card" (click)="abrirFoto(foto)">
-            <div class="foto-card__img-wrap">
-              <img [src]="foto.src" [alt]="foto.titulo" loading="lazy" />
-              <div class="foto-card__overlay">
-                <i class="bi bi-arrows-fullscreen"></i>
-                <span>Ampliar</span>
-              </div>
+        <figure class="foto-card" (click)="abrirFoto(foto)">
+          <div class="foto-card__img-wrap">
+            <img [src]="foto.src" [alt]="foto.titulo" loading="lazy" />
+            <div class="foto-card__overlay">
+              <i class="bi bi-arrows-fullscreen"></i>
+              <span>Ampliar</span>
             </div>
-            <figcaption class="foto-card__caption">
-              <h3>{{ foto.titulo }}</h3>
-              <p>{{ foto.descripcion }}</p>
-            </figcaption>
-          </figure>
+          </div>
+          <figcaption class="foto-card__caption">
+            <h3>{{ foto.titulo }}</h3>
+            <p>{{ foto.descripcion }}</p>
+          </figcaption>
+        </figure>
         }
       </div>
     </section>
@@ -165,18 +159,18 @@
 
   <!-- MODAL LIGHTBOX PARA VER FOTO EN GRANDE -->
   @if (selectedPhoto(); as foto) {
-    <div class="lightbox-backdrop" (click)="cerrarFoto()">
-      <div class="lightbox-modal" (click)="$event.stopPropagation()">
-        <button type="button" class="lightbox-close" aria-label="Cerrar imagen" (click)="cerrarFoto()">
-          <i class="bi bi-x-lg"></i>
-        </button>
-        <img [src]="foto.src" [alt]="foto.titulo" class="lightbox-img" />
-        <div class="lightbox-info">
-          <h3>{{ foto.titulo }}</h3>
-          <p>{{ foto.descripcion }}</p>
-        </div>
+  <div class="lightbox-backdrop" (click)="cerrarFoto()">
+    <div class="lightbox-modal" (click)="$event.stopPropagation()">
+      <button type="button" class="lightbox-close" aria-label="Cerrar imagen" (click)="cerrarFoto()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <img [src]="foto.src" [alt]="foto.titulo" class="lightbox-img" />
+      <div class="lightbox-info">
+        <h3>{{ foto.titulo }}</h3>
+        <p>{{ foto.descripcion }}</p>
       </div>
     </div>
+  </div>
   }
 </main>
 

@@ -28,7 +28,7 @@
       linear-gradient(135deg,
         rgba(87, 160, 118, 0.367) 0%,
         rgba(115, 201, 96, 0.201) 100%),
-      url('/assets/fondo3.jpg');
+      url('/assets/fondo3.webp');
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -190,13 +190,13 @@
     width: 0;
     height: 0;
 
-    &:checked + .carita-img {
+    &:checked+.carita-img {
       filter: grayscale(0%) drop-shadow(0 4px 8px rgba(64, 133, 88, 0.35));
       transform: scale(1.22);
       opacity: 1;
     }
 
-    &:focus-visible + .carita-img {
+    &:focus-visible+.carita-img {
       outline: 2px dashed var(--color-primary-green, #408558);
       outline-offset: 4px;
       border-radius: 50%;
@@ -278,7 +278,8 @@
   font-weight: 600;
   transition: all 0.2s ease-in-out;
 
-  &:hover, &:focus {
+  &:hover,
+  &:focus {
     background-color: var(--color-dark-green, #183524) !important;
     border-color: var(--color-dark-green, #183524) !important;
     color: #ffffff !important;
@@ -310,8 +311,13 @@
     padding: 1.25rem 1.5rem;
 
     .header-brand {
-      h1 { font-size: 1.1rem; }
-      .subtitulo-header { font-size: 0.85rem; }
+      h1 {
+        font-size: 1.1rem;
+      }
+
+      .subtitulo-header {
+        font-size: 0.85rem;
+      }
     }
   }
 }
@@ -329,8 +335,14 @@
     }
 
     .leyenda-item {
-      span { font-size: 0.78rem; }
-      .leyenda-img { width: 22px; height: 22px; }
+      span {
+        font-size: 0.78rem;
+      }
+
+      .leyenda-img {
+        width: 22px;
+        height: 22px;
+      }
     }
   }
 }

@@ -16,7 +16,8 @@
             Jardín Botánico Universitario · BUAP
           </p>
         </div>
-        <img ngSrc="assets/logo.jpg" width="74" height="60" alt="Logo Jardín Botánico" class="logo-institucional" priority>
+        <img ngSrc="assets/logo.webp" width="74" height="60" alt="Logo Jardín Botánico" class="logo-institucional"
+          priority>
       </div>
     </header>
 
@@ -131,8 +132,10 @@
               @if (step1Form.controls.email.errors?.['required']) {
               <span>El correo electrónico es obligatorio.</span>
               }
-              @else if (step1Form.controls.email.errors?.['emailInvalido'] || step1Form.controls.email.errors?.['email']) {
-              <span>Ingresa un correo válido con su dominio completo (ejemplo: usuario@correo.buap.mx o usuario@gmail.com).</span>
+              @else if (step1Form.controls.email.errors?.['emailInvalido'] ||
+              step1Form.controls.email.errors?.['email']) {
+              <span>Ingresa un correo válido con su dominio completo (ejemplo: usuario@correo.buap.mx o
+                usuario@gmail.com).</span>
               }
             </div>
             }
@@ -193,11 +196,9 @@
 
           <div class="otp-group" (paste)="onOtpPaste($event)">
             @for (n of [1,2,3,4,5,6]; track n) {
-            <input [id]="'otp-' + n" type="text" inputmode="numeric" maxlength="1"
-              [formControlName]="'d' + n" class="otp-input"
-              [class.is-invalid]="step2Form.get('d' + n)?.invalid && step2Form.get('d' + n)?.touched"
-              (input)="onOtpInput(n, $event)" (keydown)="onOtpKeydown(n, $event)"
-              [attr.aria-label]="'Dígito ' + n">
+            <input [id]="'otp-' + n" type="text" inputmode="numeric" maxlength="1" [formControlName]="'d' + n"
+              class="otp-input" [class.is-invalid]="step2Form.get('d' + n)?.invalid && step2Form.get('d' + n)?.touched"
+              (input)="onOtpInput(n, $event)" (keydown)="onOtpKeydown(n, $event)" [attr.aria-label]="'Dígito ' + n">
             }
           </div>
 
@@ -264,12 +265,10 @@
             </label>
             <div class="input-group">
               <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
-              <input id="nuevaPassword" [type]="mostrarPassword() ? 'text' : 'password'"
-                formControlName="nuevaPassword" class="form-control" placeholder="Mínimo 8 caracteres"
-                autocomplete="new-password"
+              <input id="nuevaPassword" [type]="mostrarPassword() ? 'text' : 'password'" formControlName="nuevaPassword"
+                class="form-control" placeholder="Mínimo 8 caracteres" autocomplete="new-password"
                 [class.is-invalid]="step3Form.controls.nuevaPassword.invalid && step3Form.controls.nuevaPassword.touched">
-              <button type="button" class="btn-toggle-password"
-                (click)="mostrarPassword.set(!mostrarPassword())"
+              <button type="button" class="btn-toggle-password" (click)="mostrarPassword.set(!mostrarPassword())"
                 [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
                 <i class="fa-solid" [class.fa-eye]="!mostrarPassword()" [class.fa-eye-slash]="mostrarPassword()"></i>
               </button>
@@ -317,11 +316,10 @@
             <div class="input-group">
               <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
               <input id="confirmarPassword" [type]="mostrarConfirm() ? 'text' : 'password'"
-                formControlName="confirmarPassword" class="form-control"
-                placeholder="Repite tu contraseña" autocomplete="new-password"
+                formControlName="confirmarPassword" class="form-control" placeholder="Repite tu contraseña"
+                autocomplete="new-password"
                 [class.is-invalid]="step3Form.controls.confirmarPassword.touched && (step3Form.controls.confirmarPassword.invalid || step3Form.hasError('mismatch'))">
-              <button type="button" class="btn-toggle-password"
-                (click)="mostrarConfirm.set(!mostrarConfirm())"
+              <button type="button" class="btn-toggle-password" (click)="mostrarConfirm.set(!mostrarConfirm())"
                 [attr.aria-label]="mostrarConfirm() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
                 <i class="fa-solid" [class.fa-eye]="!mostrarConfirm()" [class.fa-eye-slash]="mostrarConfirm()"></i>
               </button>

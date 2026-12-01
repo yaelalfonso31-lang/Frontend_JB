@@ -34,56 +34,46 @@
           }
 
           @switch (campo.tipo) {
-            @case ('text') {
-              <input type="text" [id]="campo.id" [name]="campo.id"
-                [(ngModel)]="valoresFormulario[campo.id]"
-                [placeholder]="campo.placeholder || ''"
-                class="form-control" required />
+          @case ('text') {
+          <input type="text" [id]="campo.id" [name]="campo.id" [(ngModel)]="valoresFormulario[campo.id]"
+            [placeholder]="campo.placeholder || ''" class="form-control" required />
+          }
+          @case ('number') {
+          <input type="number" [id]="campo.id" [name]="campo.id" [(ngModel)]="valoresFormulario[campo.id]" min="1"
+            class="form-control" required />
+          }
+          @case ('date') {
+          <input type="date" [id]="campo.id" [name]="campo.id" [(ngModel)]="valoresFormulario[campo.id]"
+            class="form-control" required />
+          }
+          @case ('time') {
+          <input type="time" [id]="campo.id" [name]="campo.id" [(ngModel)]="valoresFormulario[campo.id]" min="09:00"
+            max="15:00" class="form-control" required />
+          }
+          @case ('select') {
+          <select [id]="campo.id" [name]="campo.id" [(ngModel)]="valoresFormulario[campo.id]" class="form-control"
+            required>
+            @for (op of campo.opciones || []; track op.valor) {
+            <option [value]="op.valor">{{ op.texto }}</option>
             }
-            @case ('number') {
-              <input type="number" [id]="campo.id" [name]="campo.id"
-                [(ngModel)]="valoresFormulario[campo.id]"
-                min="1" class="form-control" required />
+          </select>
+          }
+          @case ('textarea') {
+          <textarea [id]="campo.id" [name]="campo.id" [(ngModel)]="valoresFormulario[campo.id]"
+            [placeholder]="campo.placeholder || ''" class="form-control" rows="3" required></textarea>
+          }
+          @case ('file') {
+          <div class="file-upload-wrapper">
+            <input type="file" [id]="campo.id" class="form-control" accept=".pdf,.png,.webp,.jpeg"
+              (change)="onFileSelected($event)" />
+            @if (nombreArchivo()) {
+            <div class="file-selected">
+              <i class="bi bi-check-circle-fill"></i> Archivo cargado: <strong>{{ nombreArchivo() }}</strong>
+            </div>
             }
-            @case ('date') {
-              <input type="date" [id]="campo.id" [name]="campo.id"
-                [(ngModel)]="valoresFormulario[campo.id]"
-                class="form-control" required />
-            }
-            @case ('time') {
-              <input type="time" [id]="campo.id" [name]="campo.id"
-                [(ngModel)]="valoresFormulario[campo.id]"
-                min="09:00" max="15:00" class="form-control" required />
-            }
-            @case ('select') {
-              <select [id]="campo.id" [name]="campo.id"
-                [(ngModel)]="valoresFormulario[campo.id]"
-                class="form-control" required>
-                @for (op of campo.opciones || []; track op.valor) {
-                  <option [value]="op.valor">{{ op.texto }}</option>
-                }
-              </select>
-            }
-            @case ('textarea') {
-              <textarea [id]="campo.id" [name]="campo.id"
-                [(ngModel)]="valoresFormulario[campo.id]"
-                [placeholder]="campo.placeholder || ''"
-                class="form-control" rows="3" required></textarea>
-            }
-            @case ('file') {
-              <div class="file-upload-wrapper">
-                <input type="file" [id]="campo.id"
-                  class="form-control"
-                  accept=".pdf,.png,.jpg,.jpeg"
-                  (change)="onFileSelected($event)" />
-                @if (nombreArchivo()) {
-                <div class="file-selected">
-                  <i class="bi bi-check-circle-fill"></i> Archivo cargado: <strong>{{ nombreArchivo() }}</strong>
-                </div>
-                }
-                <small class="campo-hint">Formatos aceptados: PDF, JPG o PNG (máx. 15 MB).</small>
-              </div>
-            }
+            <small class="campo-hint">Formatos aceptados: PDF, JPG o PNG (máx. 15 MB).</small>
+          </div>
+          }
           }
         </div>
         }
