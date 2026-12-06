@@ -57,17 +57,24 @@
           <option value="secundaria">Secundaria</option>
           <option value="preparatoria">Preparatoria</option>
           <option value="licenciatura">Licenciatura</option>
+          <option value="otro">Otro</option>
         </select>
       </div>
     </div>
 
     <div class="export-buttons">
-      <button class="btn-export" (click)="exportarPDF()" title="Exportar a PDF"><i class="bi bi-file-earmark-pdf"></i>
-        PDF</button>
-      <button class="btn-export" (click)="exportarExcel()" title="Exportar a Excel"><i
-          class="bi bi-file-earmark-excel"></i> Excel</button>
-      <button class="btn-export" (click)="exportarCSV()" title="Exportar a CSV"><i class="bi bi-filetype-csv"></i>
-        CSV</button>
+      <button type="button" class="btn-export" (click)="limpiarFiltros()" title="Restablecer filtros">
+        <i class="bi bi-arrow-counterclockwise"></i> Limpiar
+      </button>
+      <button class="btn-export" (click)="exportarPDF()" title="Exportar a PDF">
+        <i class="bi bi-file-earmark-pdf"></i> PDF
+      </button>
+      <button class="btn-export" (click)="exportarExcel()" title="Exportar a Excel">
+        <i class="bi bi-file-earmark-excel"></i> Excel
+      </button>
+      <button class="btn-export" (click)="exportarCSV()" title="Exportar a CSV">
+        <i class="bi bi-filetype-csv"></i> CSV
+      </button>
     </div>
   </div>
 
@@ -81,6 +88,8 @@
           <th>Fecha de Visita</th>
           <th>Visitantes</th>
           <th>Estado</th>
+          <th>Procedimientos</th>
+          <th>Programa</th>
           <th>Acción</th>
         </tr>
       </thead>
@@ -89,13 +98,35 @@
         <tr>
           <td><strong>#{{ solicitud.id }}</strong></td>
           <td>{{ solicitud.solicitante }}</td>
-          <td>{{ solicitud.escuela }}</td>
+          <td>{{ solicitud.escuela | titlecase }}</td>
           <td>{{ solicitud.fechaVisita }}</td>
           <td class="numeric">{{ solicitud.numeroVisitantes }}</td>
           <td>
             <span [class]="'status-badge status-' + solicitud.estado">
               {{ solicitud.estado | titlecase }}
             </span>
+          </td>
+          <td>
+            @if (checklistRoute(solicitud); as route) {
+            <a class="btn btn-sm btn-outline-success text-nowrap" [routerLink]="route"
+              [queryParams]="{ folio: solicitud.folio }">
+              <i class="bi bi-ui-checks me-1"></i> Abrir checklist
+            </a>
+            } @else if (solicitud.estado !== 'aprobada' && solicitud.folio) {
+            <span class="text-muted small">Disponible al aprobar</span>
+            } @else {
+            <span class="text-muted small">Sin tipo de servicio</span>
+            }
+          </td>
+          <td>
+            @if (solicitud.estado === 'aprobada') {
+            <button type="button" class="btn btn-sm btn-outline-primary text-nowrap"
+              (click)="abrirPrograma(solicitud)">
+              <i class="bi bi-calendar2-check me-1"></i> {{ programaButtonLabel(solicitud) }}
+            </button>
+            } @else {
+            <span class="text-muted small">Disponible al aprobar</span>
+            }
           </td>
           <td>
             <button class="btn-review" (click)="abrirDetalle(solicitud)">
@@ -119,7 +150,6 @@
   <div class="modal-backdrop" (click)="cerrarDetalle()">
     <div class="modal-card modal-botanico" (click)="$event.stopPropagation()">
 
-      <!-- Encabezado Verde Institucional -->
       <div class="modal-header">
         <div class="header-title">
           <div class="header-icon">
@@ -137,7 +167,6 @@
         </button>
       </div>
 
-      <!-- Cuerpo del Modal -->
       <div class="modal-body">
         <div class="info-summary-grid">
           <div class="summary-item">
@@ -171,6 +200,50 @@
               <strong>{{ sol.proposito }}</strong>
             </div>
           </div>
+
+          @if (sol.municipio || sol.estadoEntidad) {
+          <div class="summary-item">
+            <i class="bi bi-geo-alt-fill summary-icon"></i>
+            <div>
+              <small>Ubicación</small>
+              <strong>{{ sol.municipio }}{{ sol.estadoEntidad ? ', ' + sol.estadoEntidad : '' }}</strong>
+            </div>
+          </div>
+          }
+
+          @if (sol.grado || sol.carrera) {
+          <div class="summary-item">
+            <i class="bi bi-mortarboard-fill summary-icon"></i>
+            <div>
+              <small>Grado / Carrera</small>
+              <strong>{{ sol.carrera ? sol.carrera + ' — ' : '' }}{{ sol.grado }}</strong>
+            </div>
+          </div>
+          }
+
+          @if (sol.temaVisitaTematica) {
+          <div class="summary-item">
+            <i class="bi bi-flower1 summary-icon"></i>
+            <div>
+              <small>Tema de Visita Temática</small>
+              <strong>{{ etiquetaTema(sol.temaVisitaTematica) }}</strong>
+            </div>
+          </div>
+          }
+
+          @if (sol.detalleGrupos && sol.detalleGrupos.length > 0) {
+          <div class="summary-item" style="grid-column: 1 / -1;">
+            <i class="bi bi-collection-fill summary-icon"></i>
+            <div>
+              <small>Distribución de Grupos ({{ sol.detalleGrupos.length }})</small>
+              <strong>
+                @for (g of sol.detalleGrupos; track $index; let last = $last) {
+                  Grupo {{ $index + 1 }}: {{ g.grado }} ({{ g.alumnos }} alumnos){{ last ? '' : ' · ' }}
+                }
+              </strong>
+            </div>
+          </div>
+          }
 
           @if (sol.profesores) {
           <div class="summary-item">
@@ -253,7 +326,6 @@
         </div>
       </div>
 
-      <!-- Botones de Acción -->
       <div class="modal-actions">
         <button type="button" class="btn-action btn-approve" (click)="cambiarEstado('aprobada')">
           <i class="bi bi-check-circle-fill"></i> Aprobar

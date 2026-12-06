@@ -97,8 +97,28 @@
         <div class="details-grid">
           <div class="detail-item">
             <span class="label"><i class="bi bi-building icon-contrast"></i> Institución / Escuela</span>
-            <span class="value">{{ sol.nombre_escuela || '—' }} ({{ sol.nivel_educativo | titlecase }})</span>
+            <span class="value">
+              {{ sol.nombre_escuela || '—' }} ({{ sol.nivel_educativo | titlecase }}{{ sol.carrera ? ' · ' + sol.carrera : '' }}{{ sol.grado ? ' · ' + sol.grado : '' }})
+            </span>
           </div>
+
+          @if (sol.municipio || sol.estado_entidad) {
+          <div class="detail-item">
+            <span class="label"><i class="bi bi-geo-alt-fill icon-contrast"></i> Ubicación</span>
+            <span class="value">{{ sol.municipio }}{{ sol.estado_entidad ? ', ' + sol.estado_entidad : '' }}</span>
+          </div>
+          }
+
+          @if (sol.detalle_grupos && sol.detalle_grupos.length > 0) {
+          <div class="detail-item">
+            <span class="label"><i class="bi bi-collection-fill icon-contrast"></i> Distribución de Grupos</span>
+            <span class="value">
+              @for (g of sol.detalle_grupos; track $index; let last = $last) {
+                Grupo {{ $index + 1 }}: {{ g.grado }} ({{ g.alumnos }}){{ last ? '' : ' · ' }}
+              }
+            </span>
+          </div>
+          }
 
           <div class="detail-item">
             <span class="label"><i class="bi bi-tree-fill icon-contrast"></i> Servicios Solicitados</span>

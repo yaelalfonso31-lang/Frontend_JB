@@ -3,18 +3,19 @@
 
   <div class="board-controls">
     <div class="tabs">
-    <button class="tab-btn" [class.active]="tabActiva() === 'pendiente'" (click)="cambiarTab('pendiente')">
-      Pendientes ({{ solicitudesPendientes.length }})
-    </button>
-    <button class="tab-btn" [class.active]="tabActiva() === 'aprobado'" (click)="cambiarTab('aprobado')">
-      Aprobados ({{ solicitudesAprobadas.length }})
-    </button>
-    <button class="tab-btn" [class.active]="tabActiva() === 'rechazado'" (click)="cambiarTab('rechazado')">
-      Rechazados ({{ solicitudesRechazadas.length }})
-    </button>
+      <button class="tab-btn" [class.active]="tabActiva() === 'pendiente'" (click)="cambiarTab('pendiente')">
+        Pendientes ({{ solicitudesPendientes.length }})
+      </button>
+      <button class="tab-btn" [class.active]="tabActiva() === 'aprobado'" (click)="cambiarTab('aprobado')">
+        Aprobados ({{ solicitudesAprobadas.length }})
+      </button>
+      <button class="tab-btn" [class.active]="tabActiva() === 'rechazado'" (click)="cambiarTab('rechazado')">
+        Rechazados ({{ solicitudesRechazadas.length }})
+      </button>
     </div>
     <button class="btn btn-outline-danger clear-board" type="button" (click)="vaciarTablero()">
-      <i class="bi bi-trash3" aria-hidden="true"></i> Vaciar Tablero
+      <i class="bi bi-trash3" aria-hidden="true"></i>
+      {{ tableroVaciado() ? 'Mostrar Tablero' : 'Vaciar Tablero' }}
     </button>
   </div>
 
@@ -57,7 +58,7 @@
 
     @if (solicitudesFiltradas().length === 0) {
       <div class="empty-state">
-        <p>{{ tableroVaciado() ? 'Mostrar Tablero' : 'Vaciar Tablero' }}</p>
+        <p>{{ tableroVaciado() ? 'Tablero oculto. Haz clic en "Mostrar Tablero" para volver a ver las solicitudes.' : 'No hay solicitudes en esta pestaña.' }}</p>
       </div>
     }
   </div>
@@ -115,18 +116,20 @@
         </div>
 
         <div class="modal-actions">
-          <button
-            class="btn btn-success"
-            (click)="aprobarSolicitud(solicitud.id)"
-          >
-            ✓ Aprobar
-          </button>
-          <button
-            class="btn btn-danger"
-            (click)="rechazarSolicitud(solicitud.id)"
-          >
-            ✕ Rechazar
-          </button>
+          @if (solicitud.estado === 'pendiente') {
+            <button
+              class="btn btn-success"
+              (click)="aprobarSolicitud(solicitud.id)"
+            >
+              ✓ Aprobar
+            </button>
+            <button
+              class="btn btn-danger"
+              (click)="rechazarSolicitud(solicitud.id)"
+            >
+              ✕ Rechazar
+            </button>
+          }
           <button class="btn btn-secondary" (click)="closeDetail()">
             Cerrar
           </button>

@@ -52,6 +52,7 @@
           <option value="secundaria">Secundaria</option>
           <option value="preparatoria">Preparatoria</option>
           <option value="licenciatura">Licenciatura</option>
+          <option value="otro">Otro</option>
         </select>
       </div>
     </div>
@@ -188,6 +189,50 @@
           </div>
         </div>
 
+        @if (solicitud.municipio || solicitud.estadoEntidad) {
+         <div class="summary-item">
+           <i class="bi bi-geo-alt-fill summary-icon"></i>
+           <div>
+             <small>Ubicación</small>
+             <strong>{{ solicitud.municipio }}{{ solicitud.estadoEntidad ? ', ' + solicitud.estadoEntidad : '' }}</strong>
+           </div>
+         </div>
+         }
+
+         @if (solicitud.grado || solicitud.carrera) {
+         <div class="summary-item">
+           <i class="bi bi-mortarboard-fill summary-icon"></i>
+           <div>
+             <small>Grado / Carrera</small>
+             <strong>{{ solicitud.carrera ? solicitud.carrera + ' — ' : '' }}{{ solicitud.grado }}</strong>
+           </div>
+         </div>
+         }
+
+         @if (solicitud.temaVisitaTematica) {
+         <div class="summary-item">
+           <i class="bi bi-flower1 summary-icon"></i>
+           <div>
+             <small>Tema de Visita Temática</small>
+             <strong>{{ etiquetaTema(solicitud.temaVisitaTematica) }}</strong>
+           </div>
+         </div>
+         }
+
+         @if (solicitud.detalleGrupos && solicitud.detalleGrupos.length > 0) {
+         <div class="summary-item" style="grid-column: 1 / -1;">
+           <i class="bi bi-collection-fill summary-icon"></i>
+           <div>
+             <small>Distribución de Grupos ({{ solicitud.detalleGrupos.length }})</small>
+             <strong>
+               @for (g of solicitud.detalleGrupos; track $index; let last = $last) {
+                 Grupo {{ $index + 1 }}: {{ g.grado }} ({{ g.alumnos }} alumnos){{ last ? '' : ' · ' }}
+               }
+             </strong>
+           </div>
+         </div>
+         }
+        
         @if (solicitud.profesores) {
         <div class="summary-item">
           <i class="bi bi-person-badge-fill summary-icon"></i>

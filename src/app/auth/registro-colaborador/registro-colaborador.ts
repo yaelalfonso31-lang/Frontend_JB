@@ -14,14 +14,11 @@ import {
   ValidationErrors,
   ValidatorFn,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
-import { takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../services/auth.service';
 
-/* ==========================================================================
-   Validador de coincidencia (función pura)
-   ========================================================================== */
 export const passwordsMatchValidator: ValidatorFn = (
   group: AbstractControl
 ): ValidationErrors | null => {
@@ -30,47 +27,37 @@ export const passwordsMatchValidator: ValidatorFn = (
   return pass && confirm && pass === confirm ? null : { mismatch: true };
 };
 
-/* ==========================================================================
-   VALIDADORES PERSONALIZADOS (Funciones puras)
-   ========================================================================== */
-//Validador de Nombre completo
 export const nombreCompletoValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const value = control.value?.trim();
-  
-  if (!value) return null; // Deja que Validators.required maneje el campo vacío
+  if (!value) return null;
 
-  // 1. Debe incluir al menos Nombre y Apellido (mínimo 2 palabras)
   const palabras = value.split(/\s+/);
   if (palabras.length < 2) {
     return { faltaApellido: true };
   }
 
-  // 2. Solo letras en español y espacios simples entre palabras (evita dobles espacios)
   const regexNombreValido = /^[A-Za-zÁÉÍÓÚÑÜáéíóúñü]+(\s[A-Za-zÁÉÍÓÚÑÜáéíóúñü]+)+$/;
   if (!regexNombreValido.test(value)) {
     return { nombreInvalido: true };
   }
 
-  return null; // Si todo está bien, no hay error
+  return null;
 };
 
-//Validaddor de correo electronico
 export const emailEstrictoValidator: ValidatorFn = (
   control: AbstractControl
 ): ValidationErrors | null => {
   const value = control.value?.trim();
-  if (!value) return null; // Deja que Validators.required maneje el campo vacío
+  if (!value) return null;
 
-  // Exige: texto + @ + dominio + . + extensión de mínimo 2 letras (ej. .com, .mx, .edu.mx)
   const regexEmailValido = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  
   return regexEmailValido.test(value) ? null : { emailInvalido: true };
 };
 
 @Component({
   selector: 'app-registro-colaborador',
   standalone: true,
-  imports: [ReactiveFormsModule, NgOptimizedImage],
+  imports: [ReactiveFormsModule, NgOptimizedImage, RouterLink],
   templateUrl: './registro-colaborador.html',
   styleUrl: './registro-colaborador.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,16 +68,13 @@ export class RegistroColaboradorComponent {
   private authService = inject(AuthService);
   private destroyRef = inject(DestroyRef);
 
-  /* ---------- Estado general ---------- */
   readonly isLoading = signal(false);
   readonly isRegistered = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
-  /* ---------- Mostrar/ocultar passwords ---------- */
   readonly mostrarPassword = signal(false);
   readonly mostrarConfirm = signal(false);
 
-  /* ---------- Formulario ---------- */
   readonly registerForm = this.fb.nonNullable.group(
     {
       nombreCompleto: [
@@ -98,10 +82,11 @@ export class RegistroColaboradorComponent {
         [
           Validators.required,
           Validators.minLength(5),
-          nombreCompletoValidator // Validador personalizado
+          nombreCompletoValidator
         ],
       ],
-      email: ['', [Validators.required, emailEstrictoValidator ]],
+      email: ['', [Validators.required, emailEstrictoValidator]],
+      telefono: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
       rol: ['', Validators.required],
       password: ['', [Validators.required, Validators.minLength(8)]],
       confirmPassword: ['', Validators.required],
@@ -111,13 +96,11 @@ export class RegistroColaboradorComponent {
     { validators: passwordsMatchValidator }
   );
 
-  /* Signal reactivo vinculado al valor del campo password */
   readonly passwordValue = toSignal(
     this.registerForm.controls.password.valueChanges,
     { initialValue: '' }
   );
 
-  /* ---------- Catálogo de roles ---------- */
   readonly roles = [
     { value: 'guia', label: 'Guía del jardín', icon: 'fa-leaf' },
     { value: 'educador', label: 'Educador ambiental', icon: 'fa-chalkboard-user' },
@@ -127,9 +110,8 @@ export class RegistroColaboradorComponent {
     { value: 'otro', label: 'Otro', icon: 'fa-circle-question' },
   ];
 
-  /* ---------- Fortaleza de contraseña ---------- */
   readonly fortaleza = computed(() => {
-    const pass = this.passwordValue(); // <-- Rastreo de los cambios en tiempo real
+    const pass = this.passwordValue();
     if (!pass) return { nivel: 0, texto: '', clase: '' };
 
     let score = 0;
@@ -145,9 +127,15 @@ export class RegistroColaboradorComponent {
     return { nivel: 3, texto: 'Fuerte', clase: 'strong' };
   });
 
-  /* ========================================================================
-     SUBMIT
-     ======================================================================== */
+  sanitizarTelefono(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const soloDigitos = input.value.replace(/\D/g, '').slice(0, 10);
+    if (input.value !== soloDigitos) {
+      input.value = soloDigitos;
+      this.registerForm.controls.telefono.setValue(soloDigitos, { emitEvent: false });
+    }
+  }
+
   onSubmit(): void {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
@@ -157,35 +145,30 @@ export class RegistroColaboradorComponent {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    const { nombreCompleto, email, password, rol, mensajeNota } =
+    const { nombreCompleto, email, telefono, password, rol, mensajeNota } =
       this.registerForm.getRawValue();
 
     this.authService
-      .registrarColaborador(nombreCompleto, email, password, rol, mensajeNota)
+      .registrarColaborador(nombreCompleto, email, telefono, password, rol, mensajeNota)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.isLoading.set(false);
           this.isRegistered.set(true);
-          // Nunca loggear el form completo — contiene la contraseña
         },
         error: (err) => {
-         this.isLoading.set(false);
-         this.errorMessage.set(
-           err?.error?.detail?.message ??
-           (typeof err?.error?.detail === 'string' ? err.error.detail : null) ??
-           err?.error?.message ??
-           'No pudimos completar tu registro. Intenta de nuevo.'
-         );
-       },
+          this.isLoading.set(false);
+          this.errorMessage.set(
+            err?.error?.detail?.message ??
+            (typeof err?.error?.detail === 'string' ? err.error.detail : null) ??
+            err?.error?.message ??
+            'No pudimos completar tu registro. Intenta de nuevo.'
+          );
+        },
       });
   }
 
-  /* ========================================================================
-     NAVEGACIÓN
-     ======================================================================== */
   irAlLogin(): void {
     this.router.navigate(['/login']);
   }
-
 }

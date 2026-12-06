@@ -29,6 +29,11 @@ export interface SolicitudVisitaDetalle {
   mensajeCorreccion?: string;
   mensajeRechazo?: string;
   camposCorregir?: string[];
+  estado_entidad?: string;
+  municipio?: string;
+  carrera?: string;
+  tema_visita_tematica?: string;
+  detalle_grupos?: Array<{ grado: string; alumnos: number }>;
 }
 
 @Component({

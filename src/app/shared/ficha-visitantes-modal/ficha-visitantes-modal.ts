@@ -18,6 +18,7 @@ interface SolicitudMonitorItem {
   num_padres?: number;
   numeroVisitantes?: number;
   colaboradorNombre?: string;
+  totalAlumnos?: number;
 }
 
 interface FichaVisitantesState {
@@ -396,9 +397,10 @@ export class FichaVisitantesModalComponent {
         const sol = lista.find(item => item.folio === folio);
         if (!sol) return;
 
-        const estReservados = sol.estudiantes_grupo !== undefined
+        const estReservados = sol.totalAlumnos
+        ?? (sol.estudiantes_grupo !== undefined
           ? (sol.num_grupos ?? 1) * sol.estudiantes_grupo
-          : (sol.numeroVisitantes ?? 0);
+          : (sol.numeroVisitantes ?? 0));
 
         this.fecha.set(sol.fechaVisita || this.fecha());
         this.horaReservada.set(sol.horaVisita || '09:00');

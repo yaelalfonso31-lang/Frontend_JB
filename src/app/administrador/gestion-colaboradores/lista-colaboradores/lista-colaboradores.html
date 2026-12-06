@@ -228,11 +228,13 @@
             </select>
           </div>
 
-          <div class="form-group">
-            <label for="fecha-colaborador"><i class="bi bi-calendar3 me-1"></i> Fecha de registro</label>
-            <input id="fecha-colaborador" name="fechaRegistro" type="date" [ngModel]="formulario().fechaRegistro"
-              (ngModelChange)="actualizarCampo('fechaRegistro', $event)" />
-          </div>
+          @if (modoModal() === 'edit') {
+           <div class="form-group">
+             <label for="fecha-colaborador"><i class="bi bi-calendar3 me-1"></i> Fecha de registro</label>
+             <input id="fecha-colaborador" name="fechaRegistro" type="date" [value]="formulario().fechaRegistro"
+               readonly disabled />
+           </div>
+           }
         </div>
       </div>
 

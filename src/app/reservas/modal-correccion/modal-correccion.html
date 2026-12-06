@@ -64,7 +64,7 @@
           }
           @case ('file') {
           <div class="file-upload-wrapper">
-            <input type="file" [id]="campo.id" class="form-control" accept=".pdf,.png,.webp,.jpeg"
+            <input type="file" [id]="campo.id" class="form-control" accept=".pdf,.jpg,.jpeg,.png"
               (change)="onFileSelected($event)" />
             @if (nombreArchivo()) {
             <div class="file-selected">

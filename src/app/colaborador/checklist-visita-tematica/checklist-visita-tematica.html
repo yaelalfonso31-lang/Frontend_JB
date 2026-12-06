@@ -89,14 +89,6 @@
                   (change)="updateStep(step.id, { completed: $any($event.target).checked })" />
                 <span class="step-number">{{ stepIndex + 1 }}.</span>
                 <div class="procedure-copy">
-                  @if (step.id === 'previas-2' || step.id === 'dia-4') {
-                  <div class="mt-2">
-                    <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="isLocked()"
-                      (click)="mostrarFichaModal.set(true)">
-                      <i class="bi bi-person-lines-fill me-1"></i> Abrir Ficha de Visitantes (VIEP)
-                    </button>
-                  </div>
-                  }
                   @if (hasServiceRequestLink(step.description)) {
                   {{ descriptionBeforeServiceLink(step.description) }}
                   <a [routerLink]="baseRoute + '/instalaciones'">formato de solicitud de servicio</a>
@@ -117,6 +109,15 @@
               @if (step.requiresAttachment) {
               <app-checklist-document-upload [checklistKey]="attachmentChecklistKey" [folio]="checklist().folio"
                 [stepId]="step.id" [disabled]="isLocked()"></app-checklist-document-upload>
+              }
+
+              @if (step.id === 'tematica-previas-2' || step.id === 'tematica-dia-4' || step.id === 'tematica-dia-5') {
+              <div class="mt-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="isLocked()"
+                  (click)="mostrarFichaModal.set(true)">
+                  <i class="bi bi-person-lines-fill me-1"></i> Abrir Ficha de Visitantes (VIEP)
+                </button>
+              </div>
               }
 
               @if (step.id === 'tematica-previas-3' || step.id === 'tematica-dia-6' || step.id === 'tematica-dia-13') {

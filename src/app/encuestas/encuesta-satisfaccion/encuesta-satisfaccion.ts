@@ -82,20 +82,36 @@ export class EncuestaSatisfaccionComponent implements OnInit {
       this.encuestaForm.controls.nombreTaller.setValue(taller);
     }
 
-    this.actualizarValidacionTaller(this.tipoServicioSeleccionado);
+    this.actualizarValidacionesServicio(this.tipoServicioSeleccionado);
     this.encuestaForm.controls.tipoServicio.valueChanges.subscribe((nuevoTipo) => {
-      this.actualizarValidacionTaller(nuevoTipo || 'visita_guiada');
+      this.actualizarValidacionesServicio(nuevoTipo || 'visita_guiada');
     });
   }
 
-  private actualizarValidacionTaller(tipo: string): void {
-    const ctrl = this.encuestaForm.controls.nombreTaller;
+  private actualizarValidacionesServicio(tipo: string): void {
+    const nombreTallerCtrl = this.encuestaForm.controls.nombreTaller;
+    const califVisitaCtrl = this.encuestaForm.controls.calificacionGeneral;
+    const califTallerCtrl = this.encuestaForm.controls.calificacionTaller;
+
     if (tipo === 'taller' || tipo === 'combinado') {
-      ctrl.setValidators([Validators.required]);
+      nombreTallerCtrl.setValidators([Validators.required]);
+      califTallerCtrl.setValidators([Validators.required]);
     } else {
-      ctrl.clearValidators();
+      nombreTallerCtrl.clearValidators();
+      califTallerCtrl.clearValidators();
+      califTallerCtrl.setValue(null, { emitEvent: false });
     }
-    ctrl.updateValueAndValidity({ emitEvent: false });
+
+    if (tipo === 'visita_guiada' || tipo === 'combinado') {
+      califVisitaCtrl.setValidators([Validators.required]);
+    } else {
+      califVisitaCtrl.clearValidators();
+      califVisitaCtrl.setValue(null, { emitEvent: false });
+    }
+
+    nombreTallerCtrl.updateValueAndValidity({ emitEvent: false });
+    califVisitaCtrl.updateValueAndValidity({ emitEvent: false });
+    califTallerCtrl.updateValueAndValidity({ emitEvent: false });
   }
 
   enviarEncuesta(): void {
@@ -120,7 +136,7 @@ export class EncuestaSatisfaccionComponent implements OnInit {
       porque_no_gusto: formValues.porqueNoGusto || null,
       como_contacto: formValues.comoContacto,
       atencion_recibida: formValues.atencionRecibida,
-      calificacion_general: formValues.calificacionGeneral,
+      calificacion_general: formValues.calificacionGeneral ?? formValues.calificacionTaller,
       cumplio_expectativas: formValues.cumplioExpectativas,
       porque_no_expectativas: formValues.porqueNoExpectativas || null,
       pidio_propina: formValues.pidioPropina,
