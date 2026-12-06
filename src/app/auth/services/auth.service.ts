@@ -28,6 +28,7 @@ export class AuthService {
   registrarColaborador(
     nombreCompleto: string,
     email: string,
+    telefono: string,
     password: string,
     rol: string,
     mensajeNota: string
@@ -36,7 +37,7 @@ export class AuthService {
       nombre: nombreCompleto,
       email,
       password,
-      telefono: 'Por asignar',
+      telefono: telefono.trim() || 'Por asignar',
       razonSocial: rol,
       experiencia: mensajeNota || 'Sin mensaje adicional'
     });

@@ -2,22 +2,44 @@ import { Component, ChangeDetectionStrategy, signal, inject, OnInit } from '@ang
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { Router, RouterLink } from '@angular/router';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { ChecklistRegistryService } from '../checklists/checklist-registry.service';
+import { ProgramaActividadesService } from '../../reservas/Programa-servicio/programa-actividades.service';
+
+interface GrupoDetalle {
+  grado: string;
+  alumnos: number;
+}
 
 interface Solicitud {
   id: number;
   solicitante: string;
   escuela: string;
+  nivel?: string;
+  grado?: string;
+  carrera?: string;
+  estadoEntidad?: string;
+  municipio?: string;
+  temaVisitaTematica?: string;
+  totalAlumnos?: number;
+  detalleGrupos?: GrupoDetalle[];
   fechaVisita: string;
+  fecha?: string;
   horaVisita?: string;
+  hora?: string;
+  horaTermino?: string;
   estado: 'pendiente' | 'aprobada' | 'rechazada' | 'correccion';
   comentarioEstado?: string;
   mensajeCorreccion?: string;
   camposCorregir?: string[];
   mensajeRechazo?: string;
   numeroVisitantes: number;
+  num_grupos?: number;
+  estudiantes_grupo?: number;
+  num_maestros?: number;
+  num_padres?: number;
   proposito: string;
   folio?: string;
   profesores?: string;
@@ -33,14 +55,16 @@ interface Solicitud {
 @Component({
   selector: 'app-monitor-solicitudes',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './monitor-solicitudes.html',
   styleUrl: './monitor-solicitudes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MonitorSolicitudes implements OnInit {
   private http = inject(HttpClient);
+  private router = inject(Router);
   private checklistRegistry = inject(ChecklistRegistryService);
+  private programaActividades = inject(ProgramaActividadesService);
 
   solicitudes = signal<Solicitud[]>([]);
 
@@ -77,11 +101,7 @@ export class MonitorSolicitudes implements OnInit {
       next: (data) => {
         this.solicitudes.set(data);
         for (const sol of data) {
-          const rawServices = sol.servicios ?? sol.services ?? [];
-          const servicios = Array.isArray(rawServices)
-            ? rawServices
-            : String(rawServices).split(',').map(s => s.trim()).filter(Boolean);
-
+          const servicios = this.servicesFor(sol);
           if (sol.folio && servicios.length) {
             this.checklistRegistry.registerSubmittedRequest({
               folio: sol.folio,
@@ -119,6 +139,79 @@ export class MonitorSolicitudes implements OnInit {
 
   onFilterEscuela(value: string): void {
     this.filterEscuela.set(value);
+  }
+
+  limpiarFiltros(): void {
+    this.filterFecha.set('');
+    this.filterEstado.set('todos');
+    this.filterEscuela.set('todos');
+  }
+
+  etiquetaTema(tema?: string): string {
+    const mapa: Record<string, string> = {
+      paisajismo: 'Paisajismo',
+      nuestros_arboles: 'Nuestros árboles',
+      conservacion: '¿Qué es conservación y por qué conservar?'
+    };
+    const key = (tema || '').trim();
+    return mapa[key] || key;
+  }
+
+  checklistRoute(solicitud: Solicitud): string | null {
+    if (!solicitud.folio || solicitud.estado !== 'aprobada') return null;
+
+    const services = this.servicesFor(solicitud);
+    if (!services.length) return null;
+    if (services.includes('visita_tematica')) return '/colaborador/checklist-visita-tematica';
+
+    const hasWorkshop = services.some(service => !['visita_guiada', 'visita_tematica'].includes(service));
+    if (hasWorkshop) return '/colaborador/checklist-visita-taller';
+    if (services.includes('visita_guiada')) return '/colaborador/checklist-visita';
+    return null;
+  }
+
+  programaButtonLabel(solicitud: Solicitud): string {
+    return this.programaActividades.hasProgram(solicitud.id)
+      ? 'Consultar programa'
+      : 'Generar programa';
+  }
+
+  abrirPrograma(solicitud: Solicitud): void {
+    if (solicitud.estado !== 'aprobada') return;
+
+    const servicios = this.servicesFor(solicitud);
+    const nivelYGrado = [solicitud.nivel || solicitud.escuela, solicitud.carrera, solicitud.grado]
+      .filter(Boolean)
+      .join(' - ');
+    const estudiantes = solicitud.totalAlumnos
+      ?? (solicitud.estudiantes_grupo !== undefined
+        ? solicitud.estudiantes_grupo * (solicitud.num_grupos ?? 1)
+        : solicitud.numeroVisitantes);
+
+    const horaInicio = solicitud.hora || solicitud.horaVisita || '09:00';
+    const [hh, mm] = horaInicio.split(':').map(Number);
+    const horaFinDefault = !isNaN(hh)
+      ? `${String(Math.min(hh + 2, 17)).padStart(2, '0')}:${String(mm || 0).padStart(2, '0')}`
+      : '11:00';
+
+    this.programaActividades.setContext({
+      solicitudId: String(solicitud.id),
+      estado: solicitud.estado,
+      folio: solicitud.folio ?? '',
+      escuela: solicitud.solicitante || solicitud.escuela,
+      fecha: solicitud.fechaVisita || solicitud.fecha || '',
+      horaInicio,
+      horaTermino: solicitud.horaTermino || horaFinDefault,
+      estudiantes,
+      adultos: (solicitud.num_maestros ?? 0) + (solicitud.num_padres ?? 0),
+      gradoEdades: nivelYGrado || solicitud.escuela,
+      secciones: solicitud.num_grupos ?? 1,
+      servicios
+    });
+
+    this.router.navigate(['/colaborador/programa-servicio'], {
+      queryParams: { solicitudId: solicitud.id }
+    });
   }
 
   exportarPDF(): void {
@@ -263,8 +356,13 @@ export class MonitorSolicitudes implements OnInit {
 
   private servicesFor(solicitud: Solicitud): string[] {
     const rawServices = solicitud.servicios ?? solicitud.services ?? [];
-    return Array.isArray(rawServices)
-      ? rawServices
-      : String(rawServices).split(',').map(service => service.trim()).filter(Boolean);
+    if (Array.isArray(rawServices)) return rawServices;
+    try {
+      const parsed: unknown = JSON.parse(rawServices);
+      if (Array.isArray(parsed)) return parsed.filter((item): item is string => typeof item === 'string');
+    } catch {
+      return String(rawServices).split(',').map(service => service.trim()).filter(Boolean);
+    }
+    return [];
   }
 }

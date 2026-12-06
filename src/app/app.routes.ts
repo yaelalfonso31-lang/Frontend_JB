@@ -173,6 +173,10 @@ export const routes: Routes = [
         loadComponent: () => import('./colaborador/monitor-solicitudes/monitor-solicitudes').then(m => m.MonitorSolicitudes)
       },
       {
+        path: 'programa-servicio',
+        loadComponent: () => import('./reservas/Programa-servicio/Programa-servicio').then(m => m.ProgramaServicioComponent)
+      },
+      {
         path: 'evaluacion-servicios',
         loadComponent: () => import('./encuestas/evaluacion-servicios/evaluacion-servicios').then(m => m.EvaluacionServiciosComponent)
       },

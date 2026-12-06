@@ -529,8 +529,6 @@
                                                                 [id]="'tema_' + tema.id" [value]="tema.id">
                                                             <span class="form-check-label fw-semibold">{{ tema.titulo
                                                                 }}</span>
-                                                            <p class="small text-muted mb-2">Agregar descripción del
-                                                                tema</p>
                                                         </div>
                                                         <span class="badge bg-light text-dark border">{{ tema.nivel
                                                             }}</span>
@@ -1703,7 +1701,7 @@
                             Adjuntar Ficha de Depósito (50% de anticipo) *
                         </label>
                         <input type="file" id="comprobante" class="form-control form-control-lg"
-                            accept=".pdf,.webp,.jpeg,.png" (change)="capturarArchivo($event)">
+                            accept=".pdf,.jpeg,.png" (change)="capturarArchivo($event)">
                         @if (nombreArchivo()) {
                         <div class="text-success fw-semibold small mt-2">
                             <i class="bi bi-check-circle-fill me-1"></i> Archivo listo: {{ nombreArchivo() }}
@@ -2096,10 +2094,15 @@
                                     <td>{{ solicitudForm.controls.escuela.value }}</td>
                                 </tr>
                                 <tr>
+                                    <th class="bg-light">Ubicación</th>
+                                    <td>{{ solicitudForm.controls.municipio.value }}, {{ solicitudForm.controls.estado.value }}</td>
+                                </tr>
+                                <tr>
                                     <th class="bg-light">Nivel y Grado</th>
                                     <td class="text-capitalize">
-                                        {{ solicitudForm.controls.nivel.value }} - {{ solicitudForm.controls.grado.value
-                                        }}
+                                        {{ solicitudForm.controls.nivel.value }}
+                                        @if (solicitudForm.controls.carrera.value) { — {{ solicitudForm.controls.carrera.value }} }
+                                        — {{ solicitudForm.controls.grado.value }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -2110,14 +2113,22 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th class="bg-light">Número de Alumnos</th>
-                                    <td>{{ totalAlumnos() }} alumnos</td>
+                                    <th class="bg-light">Distribución de Alumnos</th>
+                                    <td>
+                                        <strong>{{ totalAlumnos() }} alumnos</strong>
+                                        @if (detalleGrupos.length > 0) {
+                                        <div class="small text-muted mt-1">
+                                            @for (g of detalleGrupos.getRawValue(); track $index; let last = $last) {
+                                                Grupo {{ $index + 1 }}: {{ g['grado'] }} ({{ g['alumnos'] }}){{ last ? '' : ' · ' }}
+                                            }
+                                        </div>
+                                        }
+                                    </td>
                                 </tr>
                                 <tr>
                                     <th class="bg-light">Monto Total Estimado</th>
                                     <td class="text-success fw-bold">
-                                        {{ montoTotal().toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })
-                                        }}
+                                        {{ montoTotal().toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }) }}
                                     </td>
                                 </tr>
                             </tbody>

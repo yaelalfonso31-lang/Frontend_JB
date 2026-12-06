@@ -207,13 +207,14 @@ export class ChecklistRegistryService {
 
   private resolveChecklistKinds(services: string[]): ChecklistKind[] {
     const selected = new Set(services);
-    const hasVisit = selected.has('visita_guiada') || selected.has('visita_tematica');
     const hasWorkshop = services.some(service => !['visita_guiada', 'visita_tematica'].includes(service));
     const kinds: ChecklistKind[] = [];
 
     if (selected.has('visita_tematica')) kinds.push('visita-tematica');
     if (selected.has('visita_guiada')) {
-      kinds.push(hasVisit && hasWorkshop ? 'visita-guiada-taller' : 'visita-guiada');
+      kinds.push(hasWorkshop ? 'visita-guiada-taller' : 'visita-guiada');
+    } else if (!selected.has('visita_tematica') && hasWorkshop) {
+      kinds.push('visita-guiada-taller');
     }
 
     return kinds;

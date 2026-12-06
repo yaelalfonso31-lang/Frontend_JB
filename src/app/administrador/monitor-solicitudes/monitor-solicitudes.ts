@@ -8,10 +8,21 @@ import autoTable from 'jspdf-autotable';
 import { ChecklistRegistryService } from '../../colaborador/checklists/checklist-registry.service';
 import { ProgramaActividadesService } from '../../reservas/Programa-servicio/programa-actividades.service';
 
+interface GrupoDetalle {
+  grado: string;
+  alumnos: number;
+}
+
 interface Solicitud {
   id: number;
   solicitante: string;
   escuela: string;
+  estadoEntidad?: string;
+  municipio?: string;
+  carrera?: string;
+  temaVisitaTematica?: string;
+  totalAlumnos?: number;
+  detalleGrupos?: GrupoDetalle[];
   fechaVisita: string;
   horaVisita?: string;
   estado: 'pendiente' | 'aprobada' | 'rechazada' | 'correccion';
@@ -133,6 +144,16 @@ export class MonitorSolicitudesComponent implements OnInit {
     this.filterEscuela.set('todos');
   }
 
+  etiquetaTema(tema?: string): string {
+    const mapa: Record<string, string> = {
+      paisajismo: 'Paisajismo',
+      nuestros_arboles: 'Nuestros árboles',
+      conservacion: '¿Qué es conservación y por qué conservar?'
+    };
+    const key = (tema || '').trim();
+    return mapa[key] || key;
+  }
+
   toggleCampoCorregir(key: string, checked: boolean): void {
     this.camposSeleccionados.update(actuales =>
       checked ? [...actuales, key] : actuales.filter(k => k !== key)
@@ -151,13 +172,13 @@ export class MonitorSolicitudesComponent implements OnInit {
     if (!solicitud.folio || solicitud.estado !== 'aprobada') return null;
 
     const services = this.getServices(solicitud);
+    if (!services.length) return null;
     if (services.includes('visita_tematica')) return '/administrador/checklist-visita-tematica';
-    if (!services.includes('visita_guiada')) return null;
 
     const hasWorkshop = services.some(service => !['visita_guiada', 'visita_tematica'].includes(service));
-    return hasWorkshop
-      ? '/administrador/checklist-visita-taller'
-      : '/administrador/checklist-visita';
+    if (hasWorkshop) return '/administrador/checklist-visita-taller';
+    if (services.includes('visita_guiada')) return '/administrador/checklist-visita';
+    return null;
   }
 
   programaButtonLabel(solicitud: Solicitud): string {
@@ -170,10 +191,13 @@ export class MonitorSolicitudesComponent implements OnInit {
     if (solicitud.estado !== 'aprobada') return;
 
     const servicios = this.getServices(solicitud);
-    const nivelYGrado = [solicitud.nivel || solicitud.escuela, solicitud.grado].filter(Boolean).join(' - ');
-    const estudiantes = solicitud.estudiantes_grupo !== undefined
-      ? solicitud.estudiantes_grupo * (solicitud.num_grupos ?? 1)
-      : solicitud.numeroVisitantes;
+    const nivelYGrado = [solicitud.nivel || solicitud.escuela, solicitud.carrera, solicitud.grado]
+      .filter(Boolean)
+      .join(' - ');
+    const estudiantes = solicitud.totalAlumnos
+      ?? (solicitud.estudiantes_grupo !== undefined
+        ? solicitud.estudiantes_grupo * (solicitud.num_grupos ?? 1)
+        : solicitud.numeroVisitantes);
 
     const horaInicio = solicitud.hora || solicitud.horaVisita || '09:00';
     const [hh, mm] = horaInicio.split(':').map(Number);
