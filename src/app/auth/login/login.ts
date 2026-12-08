@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
@@ -12,7 +12,7 @@ import { HttpClient } from '@angular/common/http';
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private http = inject(HttpClient);
@@ -25,6 +25,13 @@ export class LoginComponent {
   isLoading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
   showPassword = signal<boolean>(false);
+
+  ngOnInit(): void {
+    const host = globalThis.location?.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') {
+      this.router.navigate(['/administrador/dashboard']);
+    }
+  }
 
   togglePassword(): void {
     this.showPassword.update(v => !v);
